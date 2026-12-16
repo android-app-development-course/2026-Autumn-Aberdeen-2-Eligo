@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主色：温暖绿色（适合适老化） -->
+    <color name="eligo_primary">#4CAF50</color>
+    <color name="eligo_primary_dark">#388E3C</color>
+    <color name="eligo_primary_light">#C8E6C9</color>
+
+    <!-- 暖色点缀 -->
+    <color name="eligo_accent">#FF9800</color>
+
+    <!-- 背景 -->
+    <color name="eligo_background">#F7F8FA</color>
+    <color name="eligo_surface">#FFFFFF</color>
+
+    <!-- 文字 -->
+    <color name="eligo_text_primary">#1F1F1F</color>
+    <color name="eligo_text_secondary">#666666</color>
+    <color name="eligo_text_hint">#999999</color>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vector drawable 作为 launcher foreground——显示一个简单的 E 字母 + 叶子 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,30 L44,78 L72,78 L72,70 L52,70 L52,56 L70,56 L70,48 L52,48 L52,38 L72,38 L72,30 Z"
+        android:strokeWidth="0"
+        android:strokeColor="#FFFFFF"/>
+
+    <!-- 小叶子 -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M76,40 Q92,28 92,50 Q92,42 76,40 Z"
+        android:strokeWidth="0"/>
+</vector>
