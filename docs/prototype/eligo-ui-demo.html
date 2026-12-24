@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Eligo · UI 动效演示</title>
+<style>
+/* ============================================================
+   Eligo · 适老化活动社交平台 —— UI 动效演示原型
+   设计基准：390 × 844（H5 / uni-app 视觉稿 1:1）
+   ============================================================ */
+
+:root{
+  --pri:#FE5F02;
+  --pri-deep:#F56551;
+  --pri-warm:#FFB149;
+  --pri-dark:#E14800;
+  --pri-light:#FFE8D6;
+  --pri-tint:#FFF4EC;
+  --acc:#26A69A;
+  --bg:#F6F7FB;
+  --card:#FFFFFF;
+  --ink:#1A1A1A;
+  --ink2:#5F6672;
+  --ink3:#8A9099;
+  --ink4:#B4B9C1;
+  --line:#EFEFF4;
+  --danger:#D9402A;
+
+  --r-xl:26px;
+  --r-lg:20px;
+  --r-md:16px;
+  --r-sm:12px;
+
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+
+  --sh-card:0 4px 18px rgba(24,28,38,.06), 0 1px 2px rgba(24,28,38,.04);
+  --sh-float:0 10px 30px rgba(254,95,2,.28);
+  --sh-deep:0 24px 60px rgba(0,0,0,.35);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+html,body{height:100%}
+
+body{
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 600px at 20% 0%, #2a1a12 0%, transparent 60%),
+    radial-gradient(700px 500px at 90% 100%, #1c2431 0%, transparent 55%),
+    #0E1116;
+  color:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 舞台 & 设备外框 ---------- */
+.stage{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.device{
+  position:relative;
+  padding:12px;
+  border-radius:58px;
+  background:linear-gradient(160deg,#31363F,#14171C 45%,#2A2F37);
+  box-shadow:0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.10) inset, 0 2px 0 rgba(255,255,255,.16) inset;
+}
+.device::after{
+  content:"";position:absolute;left:50%;top:22px;transform:translateX(-50%);
+  width:96px;height:26px;border-radius:14px;background:#080A0D;z-index:60;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;
+}
+.phone{
+  position:relative;width:390px;height:844px;overflow:hidden;
+  border-radius:46px;background:var(--bg);
+  isolation:isolate;
+}
+
+/* 录制 / 截图模式：去掉外框，满屏 */
+body.bare .stage{display:block}
+body.bare .device{padding:0;border-radius:0;background:none;box-shadow:none}
+body.bare .device::after{display:none}
+body.bare .phone{border-radius:0;width:390px;height:844px}
+body.bare{background:#F6F7FB}
+
+/* 截图模式：透明底 + 圆角，供 PPT 合成 */
+body.still{background:transparent}
+body.still .device{padding:0;background:none;box-shadow:none}
+body.still .device::after{display:none}
+body.still .phone{border-radius:44px;box-shadow:none}
+body.still .toast{display:none!important}
+
+/* ---------- 状态栏 ---------- */
+.statusbar{
+  position:absolute;left:0;right:0;top:0;height:44px;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;pointer-events:none;
+  font-size:13px;font-weight:600;letter-spacing:.2px;color:var(--ink);
+  transition:color .3s var(--ease-soft);
+}
+body[data-sb="light"] .statusbar{color:#fff}
+.sb-icons{display:flex;align-items:center;gap:5px}
+.sb-icons svg{display:block}
+
+/* ---------- 屏幕容器 ---------- */
+.screens{position:absolute;inset:0;overflow:hidden}
+.screen{
+  position:absolute;inset:0;display:none;
+  flex-direction:column;background:var(--bg);
+  will-change:transform,opacity;
+}
+.screen.mounted{display:flex}
+
+.scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding-bottom:104px;
+}
+.scroll::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* 单页（push 页）内滚动不需要给 tabbar 留位 */
+.screen[data-kind="page"] .scroll{padding-bottom:24px}
+
+/* ---------- 通用 ---------- */
+.h1{font-size:26px;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
+.h2{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.muted{color:var(--ink3);font-size:13px}
+.row{display:flex;align-items:center}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px}
+
+.avatar{
+  display:flex;align-items:center;justify-content:center;flex:none;
+  border-radius:50%;color:#fff;font-weight:700;overflow:hidden;
+}
+.avatar.a40{width:40px;height:40px;font-size:16px}
+.avatar.a34{width:34px;height:34px;font-size:14px}
+.avatar.a52{width:52px;height:52px;font-size:20px}
+.avatar.a64{width:64px;height:64px;font-size:25px}
+
+/* 图标 */
+.ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
+.ico.fill{fill:currentColor;stroke:none}
+.ico.s16{width:16px;height:16px}
+.ico.s18{width:18px;height:18px}
+.ico.s20{width:20px;height:20px}
+.ico.s26{width:26px;height:26px}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh-card)}
+.hair{height:1px;background:var(--line);border:0}
+
+/* 按钮 */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:54px;border-radius:999px;border:0;
+  font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.2px;
+  color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--pri-deep),var(--pri) 55%,var(--pri-warm));
+  box-shadow:0 8px 22px rgba(254,95,2,.30);
+  transition:transform .16s var(--ease-soft), box-shadow .16s var(--ease-soft), filter .2s;
+}
+.btn:active{transform:scale(.965);box-shadow:0 4px 12px rgba(254,95,2,.26)}
+.btn.ghost{background:#fff;color:var(--pri);box-shadow:0 6px 18px rgba(254,95,2,.14)}
+.btn.flat{background:var(--pri-tint);color:var(--pri);box-shadow:none}
+.btn.sm{height:40px;font-size:14px;padding:0 16px;font-weight:600}
+.btn.ok{background:linear-gradient(135deg,#2CB99B,#1E9C86);box-shadow:0 8px 22px rgba(38,166,154,.28)}
+
+/* 点击涟漪 */
+.tapable{position:relative;overflow:hidden}
+.tapable::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%), rgba(254,95,2,.16), transparent 62%);
+  opacity:0;transform:scale(.6);transition:opacity .45s var(--ease-soft), transform .55s var(--ease-soft);
+}
+.tapable.pressed::after{opacity:1;transform:scale(1.9);transition-duration:.05s,.05s}
+
+/* ---------- 启动页 SPLASH ---------- */
+.splash{
+  position:absolute;inset:0;z-index:90;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:
+    radial-gradient(120% 80% at 50% 18%, #FF9A3D 0%, #FE5F02 46%, #E14800 100%);
+  color:#fff;overflow:hidden;
+}
+.splash .ray{
+  position:absolute;width:760px;height:760px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);
+  left:50%;top:44%;transform:translate(-50%,-50%) scale(.4);
+  opacity:0;
+}
+.splash .ray.r2{width:540px;height:540px}
+.splash .ray.r3{width:340px;height:340px}
+.splash.play .ray{animation:rayIn 1.5s var(--ease-out) forwards}
+.splash .ray.r2{animation-delay:.08s}
+.splash .ray.r3{animation-delay:.16s}
+@keyframes rayIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  40%{opacity:1}
+  100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}
+}
+
+.logo-mark{width:96px;height:96px;display:block;margin-bottom:22px}
+.logo-mark path,.logo-mark circle,.logo-mark ellipse{
+  stroke:#fff;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:260;stroke-dashoffset:260;
+}
+.splash.play .logo-mark path,.splash.play .logo-mark circle,.splash.play .logo-mark ellipse{
+  animation:draw 1.05s var(--ease-out) forwards;
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.brand-word{display:flex;gap:2px;font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1}
+.brand-word span{
+  display:inline-block;opacity:0;transform:translateY(22px) rotate(6deg);
+  animation:letterIn .62s var(--ease-out) forwards;
+}
+@keyframes letterIn{to{opacity:1;transform:none}}
+
+.splash .tagline{
+  margin-top:14px;font-size:15px;letter-spacing:4px;color:rgba(255,255,255,.86);
+  opacity:0;animation:fadeUp .8s .55s var(--ease-out) forwards;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.splash .loadbar{
+  position:absolute;left:50%;bottom:96px;transform:translateX(-50%);
+  width:132px;height:3px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden;
+}
+.splash .loadbar i{
+  display:block;height:100%;width:100%;border-radius:2px;background:#fff;
+  transform:scaleX(0);transform-origin:left;
+  animation:load 1.9s .25s var(--ease-soft) forwards;
+}
+@keyframes load{to{transform:scaleX(1)}}
+.splash .legal{position:absolute;bottom:52px;font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.55)}
+
+/* ---------- 品牌页 ---------- */
+.brand{
+  background:
+    radial-gradient(120% 70% at 50% 8%, #FF9C45 0%, #FE5F02 44%, #E14800 100%);
+  color:#fff;padding-top:44px;
+}
+.brand .hero{position:relative;height:340px;margin-top:6px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 66%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 66%,rgba(0,0,0,0) 100%)}
+.brand .hero svg{position:absolute;inset:0;width:100%;height:100%}
+.brand .copy{padding:0 34px;margin-top:-6px}
+.brand .copy .kicker{font-size:12px;letter-spacing:6px;color:rgba(255,255,255,.72);margin-bottom:12px}
+.brand .copy h2{font-size:36px;font-weight:800;letter-spacing:1px;line-height:1.24}
+.brand .copy p{margin-top:12px;font-size:15.5px;line-height:1.7;color:rgba(255,255,255,.9);letter-spacing:.4px}
+.brand .cta{padding:0 28px;position:absolute;left:0;right:0;bottom:56px}
+.brand .btn{height:58px;background:#fff;color:var(--pri-dark);box-shadow:0 14px 34px rgba(120,30,0,.28)}
+.brand .skip{
+  margin-top:14px;text-align:center;font-size:13px;color:rgba(255,255,255,.72);letter-spacing:.5px;
+}
+
+/* 入场编排 */
+.enter-up{opacity:0;transform:translateY(26px)}
+.play .enter-up{animation:enterUp .8s var(--ease-out) forwards}
+@keyframes enterUp{to{opacity:1;transform:none}}
+
+/* ---------- onboarding ---------- */
+.onb{background:linear-gradient(180deg,#FFF7F1 0%,#F6F7FB 42%);padding-top:44px}
+.onb .inner{padding:0 26px}
+.onb .logo-badge{
+  width:66px;height:66px;border-radius:22px;margin-top:26px;
+  background:linear-gradient(135deg,var(--pri-deep),var(--pri-warm));
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 12px 26px rgba(254,95,2,.28);
+}
+.onb h1{margin-top:22px;font-size:29px;line-height:1.32;letter-spacing:-.6px;font-weight:800}
+.onb h1 em{font-style:normal;color:var(--pri)}
+.onb .sub{margin-top:12px;font-size:14.5px;line-height:1.75;color:var(--ink3)}
+.onb .feats{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.feat{
+  display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:15px 16px;
+  box-shadow:var(--sh-card);
+}
+.feat .tile{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--pri-tint);color:var(--pri);
+}
+.feat b{display:block;font-size:15.5px;letter-spacing:.2px}
+.feat span{display:block;font-size:12.5px;color:var(--ink3);margin-top:3px}
+.onb .bottom{position:absolute;left:0;right:0;bottom:34px;padding:0 26px}
+.onb .linkbtn{margin-top:12px;text-align:center;font-size:13.5px;color:var(--ink3)}
+
+/* ---------- 底部 TAB ---------- */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:40;height:82px;padding:0 10px 18px;
+  display:flex;align-items:center;justify-content:space-around;
+  background:#ffffff;
+  border-top:1px solid rgba(240,240,245,.9);
+  box-shadow:0 -6px 22px rgba(24,28,38,.05);
+  transform:translateY(0);transition:transform .34s var(--ease-out), opacity .28s;
+}
+.tabbar.hide{transform:translateY(110%);opacity:0}
+.tab{
+  position:relative;flex:1;height:64px;border:0;background:none;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:#9AA0A9;font-size:11px;font-weight:600;letter-spacing:.3px;cursor:pointer;
+  transition:color .25s var(--ease-soft);
+}
+.tab .ico{width:24px;height:24px;transition:transform .34s var(--ease-back)}
+.tab .dot{
+  position:absolute;bottom:14px;width:5px;height:5px;border-radius:50%;background:var(--pri);
+  opacity:0;transform:scale(.2);transition:opacity .3s, transform .34s var(--ease-back);
+}
+.tab.on{color:var(--pri)}
+.tab.on .ico{transform:translateY(-2px) scale(1.06)}
+.tab.on .dot{opacity:1;transform:none}
+.tab .badge{
+  position:absolute;top:9px;right:calc(50% - 20px);min-width:16px;height:16px;border-radius:9px;
+  background:#FF4D4F;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;
+  box-shadow:0 2px 6px rgba(255,77,79,.4);
+}
+
+/* ---------- 列表页头 ---------- */
+.pagehead{
+  padding:54px 18px 10px;display:flex;align-items:flex-end;gap:12px;
+  background:linear-gradient(180deg,#FFF9F5 0%,var(--bg) 100%);
+}
+.pagehead .h1{font-size:27px}
+.headbtn{
+  width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink2);
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-card);border:0;cursor:pointer;
+  flex:none;
+}
+
+/* 分段 / chip */
+.chips{display:flex;gap:9px;padding:8px 18px 4px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;height:34px;padding:0 15px;border-radius:999px;border:1px solid #EDEDF2;background:#fff;
+  color:var(--ink2);font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:all .28s var(--ease-out);letter-spacing:.2px;
+}
+.chip.on{
+  background:linear-gradient(135deg,var(--pri-deep),var(--pri-warm));
+  border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(254,95,2,.26);
+  transform:translateY(-1px);
+}
+
+/* ---------- 动态卡片 ---------- */
+.feed{padding:10px 14px 0;display:flex;flex-direction:column;gap:13px}
+.post{background:#fff;border-radius:20px;padding:16px 16px 12px;box-shadow:var(--sh-card)}
+.post .who{display:flex;align-items:center;gap:10px}
+.post .who .nm{font-size:14.5px;font-weight:700}
+.post .who .tm{font-size:11.5px;color:var(--ink4);margin-top:2px}
+.post h3{margin-top:12px;font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1.4}
+.post p{margin-top:6px;font-size:14px;line-height:1.72;color:var(--ink2);letter-spacing:.1px}
+.post .media{
+  margin-top:12px;height:140px;border-radius:14px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.post .media .wm{font-size:64px;font-weight:800;color:rgba(255,255,255,.24);letter-spacing:2px}
+.post .act{
+  margin-top:12px;display:flex;align-items:center;gap:12px;
+  background:var(--pri-tint);border-radius:14px;padding:11px 12px;
+}
+.post .act .thumb{
+  width:44px;height:44px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:18px;background:linear-gradient(140deg,var(--pri-deep),var(--pri-warm));
+}
+.post .act .ai{flex:1;min-width:0}
+.post .act .ai b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post .act .ai span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.post .act .go{font-size:12px;color:var(--pri);font-weight:700;flex:none}
+.post .bar{display:flex;align-items:center;gap:22px;margin-top:11px;padding-top:9px;border-top:1px solid #F5F5F8}
+.post .bar button{
+  border:0;background:none;font-family:inherit;display:flex;align-items:center;gap:6px;
+  font-size:12.5px;color:var(--ink3);cursor:pointer;padding:2px 0;
+}
+.post .bar button .ico{width:19px;height:19px;transition:transform .3s var(--ease-back)}
+.post .bar button.liked{color:var(--pri)}
+.post .bar button.liked .ico{fill:var(--pri);stroke:var(--pri);animation:heartPop .5s var(--ease-back)}
+@keyframes heartPop{0%{transform:scale(1)}35%{transform:scale(1.42)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+
+/* FAB */
+.fab{
+  position:absolute;right:18px;bottom:98px;z-index:30;
+  width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;
+  background:linear-gradient(140deg,var(--pri-deep),var(--pri) 60%,var(--pri-warm));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 26px rgba(254,95,2,.38);
+  transition:transform .34s var(--ease-back), box-shadow .2s;
+}
+.fab .ico{width:26px;height:26px;transition:transform .34s var(--ease-back)}
+.fab:active{transform:scale(.9)}
+.fab:active .ico{transform:rotate(90deg)}
+.fab.map{background:#fff;color:var(--pri);box-shadow:0 10px 24px rgba(24,28,38,.14)}
+
+/* ---------- 活动广场 ---------- */
+.acard{
+  background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh-card);
+  margin:0 14px 14px;transform-origin:center;
+  transition:transform .22s var(--ease-soft), box-shadow .22s;
+}
+.acard.press{transform:scale(.976);box-shadow:0 2px 10px rgba(24,28,38,.08)}
+.acover{position:relative;height:152px;overflow:hidden}
+.acover .art{position:absolute;inset:0}
+.acover .wm{
+  position:absolute;right:14px;bottom:-16px;font-size:86px;font-weight:800;
+  color:rgba(255,255,255,.26);letter-spacing:4px;line-height:1;
+}
+.acover .date{
+  position:absolute;left:12px;top:12px;padding:5px 9px;border-radius:10px;
+  background:rgba(12,16,22,.42);color:#fff;font-size:10.5px;letter-spacing:.6px;
+  backdrop-filter:blur(2px);
+}
+.acover .date b{font-size:14px;margin-right:3px}
+.acover .fee{
+  position:absolute;right:12px;top:12px;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:700;color:#fff;background:rgba(18,22,30,.42);
+}
+.acover .fee.paid{background:rgba(38,166,154,.92)}
+.body{padding:13px 15px 15px}
+.body h3{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.meta{margin-top:7px;display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--ink3)}
+.meta .ico{width:15px;height:15px}
+.prog{margin-top:11px;display:flex;align-items:center;gap:9px}
+.prog .track{flex:1;height:5px;border-radius:3px;background:#F1F1F5;overflow:hidden}
+.prog .track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pri-warm),var(--pri));transform-origin:left;
+  animation:grow 1s .18s var(--ease-out) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.prog span{font-size:11.5px;color:var(--pri);font-weight:700;min-width:52px;text-align:right}
+.org{margin-top:12px;display:flex;align-items:center;gap:8px;padding-top:11px;border-top:1px solid #F6F6F9}
+.org .nm{font-size:12px;color:var(--ink2);flex:1}
+.org .follow{
+  height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--pri-light);
+  background:var(--pri-tint);color:var(--pri);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .25s var(--ease-out);
+}
+.org .follow.done{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ---------- 详情页 ---------- */
+.detail{background:var(--bg)}
+.detail .scroll{padding-bottom:118px}
+.hero{position:relative;height:268px;overflow:hidden}
+.hero .art{position:absolute;inset:0;transform-origin:center;will-change:transform}
+.hero .shade{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,12,18,.34) 0%,rgba(10,12,18,0) 38%,rgba(10,12,18,.10) 100%);
+}
+.hero .topbar{
+  position:absolute;left:0;right:0;top:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.glassbtn{
+  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(18,22,30,.36);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.hero .wm2{
+  position:absolute;left:18px;bottom:-10px;font-size:120px;font-weight:800;line-height:1;
+  color:rgba(255,255,255,.18);letter-spacing:6px;
+}
+.dbody{padding:0 16px}
+.dcard{
+  margin-top:-24px;position:relative;background:#fff;border-radius:24px;padding:18px 18px 16px;
+  box-shadow:0 -2px 20px rgba(24,28,38,.10);
+}
+.dcard h2{font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.34}
+.tags{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.tag{
+  height:24px;padding:0 10px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:700;background:var(--pri-tint);color:var(--pri);
+}
+.tag.g{background:#E9F7F4;color:#1E9C86}
+.tag.n{background:#F3F4F8;color:var(--ink2)}
+.info{display:flex;flex-direction:column;gap:11px;margin-top:14px;padding-top:14px;border-top:1px solid #F4F4F7}
+.info .r{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.info .r .ib{
+  width:26px;height:26px;border-radius:9px;flex:none;background:var(--pri-tint);color:var(--pri);
+  display:flex;align-items:center;justify-content:center;margin-top:-2px;
+}
+.host{margin-top:14px;display:flex;align-items:center;gap:11px;padding-top:14px;border-top:1px solid #F4F4F7}
+.host .nm{flex:1}
+.host .nm b{display:block;font-size:14.5px}
+.host .nm span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.sec{margin-top:20px}
+.sec .st{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec .st b{font-size:15.5px}
+.sec .st em{font-style:normal;font-size:11.5px;color:var(--ink3);background:#F3F4F8;padding:2px 7px;border-radius:6px}
+.sec p{font-size:13.5px;line-height:1.85;color:var(--ink2);letter-spacing:.1px}
+.cmt{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #F6F6F9}
+.cmt:last-child{border:0}
+.cmt .c{flex:1}
+.cmt .c b{font-size:12.5px;color:var(--pri)}
+.cmt .c p{font-size:13px;line-height:1.65;color:var(--ink2);margin-top:3px;letter-spacing:0}
+.cmt .c span{display:block;font-size:11px;color:var(--ink4);margin-top:4px}
+.dbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:35;padding:12px 16px 22px;
+  background:#ffffff;border-top:1px solid #F3F3F7;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 -8px 24px rgba(24,28,38,.06);
+}
+.iconcol{
+  width:52px;height:52px;border-radius:16px;border:1px solid #EFEFF3;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:inherit;font-size:10px;color:var(--ink3);cursor:pointer;flex:none;
+  transition:all .25s var(--ease-out);
+}
+.iconcol .ico{width:20px;height:20px;color:var(--pri);transition:transform .4s var(--ease-back)}
+.iconcol.on{border-color:#FFD9C0;background:#FFF6F0}
+.iconcol.on .ico{fill:var(--pri);animation:heartPop .5s var(--ease-back)}
+.dbar .btn{flex:1;height:52px}
+
+/* 报名成功标记 */
+.btn .check{display:none}
+.btn.ok .check{display:block;animation:popIn .45s var(--ease-back)}
+.btn.ok .label{display:none}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* 彩带 */
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{
+  position:absolute;width:8px;height:8px;border-radius:2px;opacity:0;
+  animation:confetti 1.15s var(--ease-soft) forwards;
+}
+@keyframes confetti{
+  0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot))}
+}
+
+/* ---------- 聊天 ---------- */
+.searchbar{
+  margin:4px 16px 6px;height:42px;border-radius:14px;background:#fff;display:flex;align-items:center;
+  gap:8px;padding:0 14px;color:var(--ink4);font-size:13.5px;box-shadow:var(--sh-card);
+}
+.conv{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background .2s}
+.conv:active{background:#F2F3F7}
+.conv .c{flex:1;min-width:0}
+.conv .c b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.conv .c p{font-size:12.5px;color:var(--ink3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:4px}
+.conv .r{text-align:right;flex:none}
+.conv .r time{font-size:11px;color:var(--ink4)}
+.conv .r .unread{
+  margin-top:6px;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:#fff;
+  font-size:10.5px;line-height:18px;text-align:center;padding:0 5px;margin-left:auto;
+  box-shadow:0 4px 10px rgba(254,95,2,.35);
+}
+
+/* 聊天详情 */
+.chatpage{background:#F4F5F9}
+.chathead{
+  height:96px;padding:48px 14px 10px;display:flex;align-items:center;gap:10px;
+  background:#ffffff;border-bottom:1px solid #EFEFF4;
+  box-shadow:0 4px 16px rgba(24,28,38,.04);
+}
+.chathead .nm{font-size:16px;font-weight:700}
+.chathead .st{font-size:11px;color:var(--acc);margin-top:1px}
+.chatbody{flex:1;overflow-y:auto;padding:14px 14px 8px;scrollbar-width:none}
+.chatbody::-webkit-scrollbar{display:none}
+.tsep{text-align:center;margin:8px 0 14px}
+.tsep span{font-size:10.5px;color:var(--ink4);background:rgba(255,255,255,.7);padding:3px 9px;border-radius:8px}
+.msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-end}
+.msg.mine{flex-direction:row-reverse}
+.bubble{
+  max-width:238px;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.62;
+  background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(24,28,38,.05);letter-spacing:.1px;
+}
+.msg.mine .bubble{
+  background:linear-gradient(135deg,var(--pri),#FF8A3D);color:#fff;border-bottom-right-radius:6px;
+  box-shadow:0 6px 16px rgba(254,95,2,.24);
+}
+.msg.other .bubble{border-bottom-left-radius:6px}
+.msg time{font-size:10px;color:var(--ink4);margin-bottom:3px}
+.voice{display:flex;align-items:center;gap:8px;min-width:118px}
+.wave{display:flex;align-items:center;gap:2.5px;height:16px}
+.wave i{width:2.5px;border-radius:2px;background:currentColor;opacity:.9;animation:wave 1.05s ease-in-out infinite}
+@keyframes wave{0%,100%{height:5px}50%{height:15px}}
+.typing{display:flex;gap:4px;align-items:center;padding:13px 15px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#C7CCD4;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chatinput{
+  padding:10px 12px 22px;background:#fff;display:flex;align-items:center;gap:9px;border-top:1px solid #EFEFF4;
+}
+.chatinput .field{
+  flex:1;height:42px;border-radius:21px;background:#F4F5F9;display:flex;align-items:center;
+  padding:0 15px;font-size:13.5px;color:var(--ink3);
+}
+.sendbtn{
+  width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--pri),#FF8A3D);
+  color:#fff;display:flex;align-items:center;justify-content:center;flex:none;
+  box-shadow:0 6px 16px rgba(254,95,2,.3);cursor:pointer;
+}
+.sendbtn:active{transform:scale(.92)}
+
+/* ---------- 我的 ---------- */
+.mine{padding-top:0}
+.minehead{
+  position:relative;padding:66px 20px 82px;color:#fff;overflow:hidden;
+  background:linear-gradient(150deg,#FF7A2F 0%,#FE5F02 46%,#E14800 100%);
+  border-radius:0 0 30px 30px;
+}
+.minehead .blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.10)}
+.minehead .blob.b1{width:210px;height:210px;right:-70px;top:-80px}
+.minehead .blob.b2{width:130px;height:130px;left:-50px;bottom:-40px}
+.minehead .u{display:flex;align-items:center;gap:14px;position:relative}
+.minehead .u .avatar{
+  width:66px;height:66px;font-size:26px;background:rgba(255,255,255,.24);
+  box-shadow:0 0 0 2px rgba(255,255,255,.5) inset;
+}
+.minehead .u .n b{display:block;font-size:21px;font-weight:800;letter-spacing:.2px}
+.minehead .u .n span{display:block;font-size:12.5px;color:rgba(255,255,255,.82);margin-top:5px}
+.minehead .u .edit{
+  margin-left:auto;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.16);color:#fff;font-family:inherit;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:5px;cursor:pointer;
+}
+.stats{
+  position:relative;display:flex;margin-top:22px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 0;
+}
+.stats .s{flex:1;text-align:center;position:relative}
+.stats .s+.s::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:rgba(255,255,255,.2)}
+.stats .s b{display:block;font-size:21px;font-weight:800;letter-spacing:.5px}
+.stats .s span{display:block;font-size:11.5px;color:rgba(255,255,255,.78);margin-top:3px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 16px;margin-top:-46px;position:relative;z-index:2}
+.qcard{
+  background:#fff;border-radius:18px;padding:14px;box-shadow:var(--sh-card);
+  display:flex;align-items:center;gap:11px;cursor:pointer;transition:transform .2s var(--ease-soft);
+}
+.qcard:active{transform:scale(.97)}
+.qcard .qt{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.qcard b{display:block;font-size:13.5px}
+.qcard span{display:block;font-size:11px;color:var(--ink3);margin-top:3px}
+
+.listcard{background:#fff;border-radius:18px;margin:0 16px;box-shadow:var(--sh-card);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:15px 16px;font-size:14.5px;cursor:pointer}
+.li+.li{border-top:1px solid #F6F6F9}
+.li:active{background:#FAFAFC}
+.li .lic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.li .grow span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.li .arr{color:var(--ink4)}
+.sec-title{padding:20px 22px 9px;font-size:12px;color:var(--ink3);letter-spacing:1px}
+.ver{text-align:center;font-size:11px;color:var(--ink4);padding:22px 0 6px;letter-spacing:.6px}
+
+/* ---------- 表单 ---------- */
+.form{padding:14px 16px 0;display:flex;flex-direction:column;gap:13px}
+.field-card{background:#fff;border-radius:16px;padding:14px 15px;box-shadow:var(--sh-card)}
+.field-card .lb{font-size:11.5px;color:var(--ink3);letter-spacing:.4px;margin-bottom:6px}
+.field-card .val{font-size:15px;color:var(--ink);font-weight:600;min-height:22px}
+.field-card .val.ph{color:var(--ink4);font-weight:400}
+.field-card .val .caret{display:inline-block;width:1.5px;height:17px;background:var(--pri);vertical-align:-3px;animation:caret 1s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+.tagwrap{display:flex;flex-wrap:wrap;gap:8px}
+.ttag{
+  height:32px;padding:0 13px;border-radius:999px;border:1px solid #EDEDF2;background:#fff;
+  color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+  transition:all .26s var(--ease-back);
+}
+.ttag.on{background:var(--pri-tint);border-color:#FFD3B5;color:var(--pri);transform:translateY(-1px)}
+.ttag:active{transform:scale(.94)}
+
+/* ---------- 提示 ---------- */
+.toast{
+  position:absolute;left:50%;bottom:120px;transform:translate(-50%,16px);
+  padding:12px 20px;border-radius:14px;font-size:13.5px;font-weight:600;
+  background:rgba(24,28,38,.92);color:#fff;z-index:80;opacity:0;pointer-events:none;
+  transition:opacity .3s, transform .42s var(--ease-back);white-space:nowrap;
+  box-shadow:0 14px 34px rgba(0,0,0,.24);
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 页面入场编排（由 JS 加 .play 触发） ---------- */
+.stagger>*{opacity:0;transform:translateY(18px)}
+.play .stagger>*{animation:enterUp .62s var(--ease-out) forwards}
+.play .stagger>*:nth-child(1){animation-delay:.04s}
+.play .stagger>*:nth-child(2){animation-delay:.10s}
+.play .stagger>*:nth-child(3){animation-delay:.16s}
+.play .stagger>*:nth-child(4){animation-delay:.22s}
+.play .stagger>*:nth-child(5){animation-delay:.28s}
+.play .stagger>*:nth-child(6){animation-delay:.34s}
+.play .stagger>*:nth-child(7){animation-delay:.40s}
+.play .stagger>*:nth-child(8){animation-delay:.46s}
+.play .stagger>*:nth-child(n+9){animation-delay:.52s}
+
+/* ---------- 阶段切换（tab） ---------- */
+@keyframes tabIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes tabOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.012)}}
+.screen.tab-in{animation:tabIn .34s var(--ease-out) both}
+.screen.tab-out{animation:tabOut .22s var(--ease-soft) both}
+
+/* ---------- 封面插画（纯 CSS，无外链图片） ---------- */
+.art{
+  position:absolute;inset:0;overflow:hidden;
+  background:linear-gradient(150deg,#FFC46B 0%,#FF7A45 55%,#E1513F 100%);
+}
+.art::before{
+  content:"";position:absolute;width:190px;height:190px;border-radius:50%;
+  right:-52px;top:-72px;background:rgba(255,255,255,.22);
+}
+.art::after{
+  content:"";position:absolute;left:-38px;bottom:-92px;width:210px;height:210px;border-radius:50%;
+  border:26px solid rgba(255,255,255,.13);
+}
+.art.a2{background:linear-gradient(150deg,#B49BF2 0%,#7B6CF6 55%,#4943C9 100%)}
+.art.a3{background:linear-gradient(150deg,#A9BDCE 0%,#63839F 55%,#2E4152 100%)}
+.art.a4{background:linear-gradient(150deg,#85E3CD 0%,#26A69A 55%,#13776D 100%)}
+.art.a5{background:linear-gradient(150deg,#B5DA84 0%,#4E9B4E 55%,#2A6540 100%)}
+.art.a6{background:linear-gradient(150deg,#9BCDF2 0%,#4A90E2 55%,#2A5EA6 100%)}
+.art.a7{background:linear-gradient(150deg,#FFD79B 0%,#E9A23B 55%,#A86718 100%)}
+
+.post .media{position:relative}
+.post .media.art{position:relative;overflow:hidden}
+.acover .wm,.post .media .wm,.hero .wm2{z-index:3}
+.post .media .wm{position:relative;z-index:3}
+
+/* 修正：banner / cover 内的伪元素层不遮挡文字 */
+.acover .date,.acover .fee{z-index:4}
+
+/* 页面根节点（品牌 / 引导）也需要参与显隐 */
+.screen.brand,.screen.onb{position:absolute;inset:0;z-index:20}
+
+/* 底部渐变遮罩之下的保存/发布按钮，避免被 tabbar 覆盖 */
+.screen[data-kind="page"] .dbar{z-index:45}
+
+/* ---------- 平台差异：Android (Material 3) ---------- */
+body[data-platform="android"]{
+  --r-lg:16px; --r-xl:20px;
+}
+body[data-platform="android"] .device{
+  border-radius:34px;padding:9px;background:linear-gradient(160deg,#272B31,#0F1115);
+}
+body[data-platform="android"] .phone{border-radius:26px}
+body[data-platform="android"] .device::after{width:14px;height:14px;top:14px;border-radius:50%;background:#0A0C0F}
+body[data-platform="android"] .statusbar{padding:0 18px;font-size:12px}
+body[data-platform="android"] .pagehead{padding:52px 16px 6px;background:var(--bg)}
+body[data-platform="android"] .pagehead .h1{font-size:24px;font-weight:700}
+body[data-platform="android"] .screen .appbar{
+  display:flex;
+}
+body[data-platform="android"] .brand{background:#FE5F02}
+body[data-platform="android"] .tabbar{
+  background:#fff;height:78px;padding-bottom:14px;border-top:1px solid #E8E8EC;box-shadow:none;
+}
+body[data-platform="android"] .tab{font-size:11px}
+body[data-platform="android"] .tab .dot{display:none}
+body[data-platform="android"] .tab.on{color:var(--pri-dark)}
+body[data-platform="android"] .card,
+body[data-platform="android"] .post,
+body[data-platform="android"] .acard,
+body[data-platform="android"] .listcard,
+body[data-platform="android"] .field-card{border-radius:16px;box-shadow:0 1px 3px rgba(24,28,38,.10)}
+body[data-platform="android"] .btn{border-radius:999px}
+body[data-platform="android"] .fab{border-radius:16px}
+body[data-platform="android"] .minehead{border-radius:0}
+body[data-platform="android"] .grid2{margin-top:12px}
+body[data-platform="android"] .detail .dbar{padding-bottom:18px}
+body[data-platform="android"] .chip{border-radius:8px}
+body[data-platform="android"] .chip.on{background:var(--pri-light);color:var(--pri-dark);box-shadow:none;border-color:transparent}
+
+/* ---------- 卡片入场 ---------- */
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+.splash{transition:opacity .5s cubic-bezier(.4,0,.2,1), transform .8s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- 结束态：整体轻微上浮淡出（录屏收尾） ---------- */
+body.ended .phone{transition:opacity 1.1s ease, transform 1.1s cubic-bezier(.22,1,.36,1);opacity:.999}
+
+/* ---------- 无障碍：尊重减少动效 ---------- */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* 引导页底部信任数据 */
+.onb .proof{display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12px;color:var(--ink3);margin-bottom:18px;letter-spacing:.3px}
+.onb .proof b{color:var(--pri);font-size:15px;font-weight:800}
+.onb .proof i{width:1px;height:11px;background:#E3E5EA;margin:0 4px}
+
+/* 录制用：整机 2 倍渲染，保证文字矢量清晰 */
+body.zoom2 .phone{transform:scale(2);transform-origin:0 0}
+body.zoom2 .device{padding:0;background:none;box-shadow:none}
+body.zoom2 .device::after{display:none}
+body.zoom2{background:var(--bg)}
+
+</style>
+</head>
+<body data-platform="h5" data-sb="dark">
+
+<!-- ===================== 图标库 ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-feed" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="3"/>
+      <path d="M7 8h6M7 12h10M7 16h7"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="3"/>
+      <path d="M16 3v4M8 3v4M3 10h18"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M21 11.6a8.4 8.4 0 0 1-8.6 8.4 8.6 8.6 0 0 1-3.7-.9L3 21l1.9-5.5A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.6z"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>
+    </symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24">
+      <path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 8.6 8.6 0 0 1-3.6-.8L3 21l1.8-5.4A8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5L16.6 16.6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24">
+      <rect x="9" y="2" width="6" height="11" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5L10.5 13.5M21.5 2.5l-7 19-4.6-8.4-8.4-4.6 19-6z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path d="M4 12.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5"/><path d="M12 15V3M8 7l4-4 4 4"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/>
+      <path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.4-9.4z"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-3 8.5-3 8.5h18s-3-2-3-8.5"/>
+      <path d="M13.7 21a2.2 2.2 0 0 1-3.4 0"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/>
+    </symbol>
+    <symbol id="i-map" viewBox="0 0 24 24">
+      <path d="M9 3L3 5.2v15.6L9 18.6l6 2.2 6-2.2V3l-6 2.2-6-2.2z"/><path d="M9 3v15.6M15 5.2V21"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9.7l6.6-.9 2.9-6z"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L8 3.5h8L17.5 6H21a2 2 0 0 1 2 2v11z"/>
+      <circle cx="12" cy="13" r="3.6"/>
+    </symbol>
+    <symbol id="i-wechat" viewBox="0 0 24 24">
+      <path d="M9.3 3.8c-4 0-7.3 2.8-7.3 6.3 0 2 1.1 3.7 2.9 4.9L4 18.4l2.7-1.5c.8.2 1.7.4 2.6.4"/>
+      <path d="M21.8 14.3c0-2.9-2.8-5.3-6.3-5.3s-6.3 2.4-6.3 5.3 2.8 5.3 6.3 5.3c.7 0 1.4-.1 2-.3l2.3 1.2-.5-2c1.5-1 2.5-2.5 2.5-4.2z"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M4 20c0-9 6-15 16-15 0 10-6 15-16 15z"/><path d="M4 20c3.5-6 8-10 13-12"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5 10.1 12 4.5 10l5.6-1.4L12 3z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+<div class="device" id="device">
+<div class="phone" id="phone">
+
+  <!-- ===================== 状态栏 ===================== -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor">
+        <rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/>
+        <rect x="10" y="2.6" width="3" height="9.4" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M1 4.4a10.5 10.5 0 0 1 14 0M3.6 7.2a6.7 6.7 0 0 1 8.8 0"/>
+        <circle cx="8" cy="10.2" r="1.1" fill="currentColor" stroke="none"/>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+        <rect x="0.6" y="0.6" width="20" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".45"/>
+        <rect x="2.4" y="2.4" width="15" height="7.2" rx="2" fill="currentColor"/>
+        <path d="M22.4 4.2v3.6a2.2 2.2 0 0 0 0-3.6z" fill="currentColor" fill-opacity=".5"/>
+      </svg>
+    </span>
+  </div>
+
+  <main class="screens" id="screens">
+
+    <!-- ============ 1. 动态 ============ -->
+    <section class="screen" data-page="dynamic" data-kind="tab" data-sb="dark">
+      <div class="scroll">
+        <div class="pagehead">
+          <div class="grow">
+            <div class="h1">动态</div>
+            <div class="muted" style="margin-top:4px">看看邻居们最近在玩什么</div>
+          </div>
+          <button class="headbtn tapable" aria-label="搜索"><svg class="ico s20"><use href="#i-search"/></svg></button>
+          <button class="headbtn tapable" aria-label="通知" style="position:relative">
+            <svg class="ico s20"><use href="#i-bell"/></svg>
+            <i style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#FF4D4F"></i>
+          </button>
+        </div>
+
+        <div class="chips" id="feedChips">
+          <button class="chip on" data-feed="rec">推荐</button>
+          <button class="chip" data-feed="follow">关注</button>
+          <button class="chip" data-feed="near">附近</button>
+        </div>
+
+        <div class="feed stagger" id="feedList">
+          <article class="post">
+            <div class="who">
+              <div class="avatar a40" style="background:linear-gradient(140deg,#FFA45B,#F56551)">明</div>
+              <div class="grow"><div class="nm">港漂小明</div><div class="tm">今天 08:12 · 荔香公园</div></div>
+              <svg class="ico s20" style="color:#C9CDD4"><use href="#i-more"/></svg>
+            </div>
+            <h3>今早的太极队又多了三位新朋友</h3>
+            <p>六点半的公园最舒服，风是凉的，树影是斜的。打完一套二十四式，手心是热的，人是松的。想来的明天直接到东门，我们等你。</p>
+            <div class="media art a1"><span class="wm">太</span></div>
+            <div class="act">
+              <div class="thumb">太</div>
+              <div class="ai"><b>太极晨练 · 二十四式</b><span>荔香公园东门 · 周六 07:00</span></div>
+              <div class="go">查看 ›</div>
+            </div>
+            <div class="bar">
+              <button data-like><svg class="ico"><use href="#i-heart"/></svg><span>24</span></button>
+              <button><svg class="ico"><use href="#i-comment"/></svg><span>6</span></button>
+              <button><svg class="ico"><use href="#i-share"/></svg><span>分享</span></button>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="who">
+              <div class="avatar a40" style="background:linear-gradient(140deg,#8A7BF7,#5C55D8)">丽</div>
+              <div class="grow"><div class="nm">宝安小丽</div><div class="tm">昨天 19:40 · 海岸城广场</div></div>
+              <svg class="ico s20" style="color:#C9CDD4"><use href="#i-more"/></svg>
+            </div>
+            <h3>广场舞新曲子练熟了，今晚八点见</h3>
+            <p>这首《最炫民族风》节奏快，前面四个八拍慢慢来。新来的姐姐站第二排，跟着前排走就好，不着急。</p>
+            <div class="media art a2"><span class="wm">舞</span></div>
+            <div class="bar">
+              <button data-like><svg class="ico"><use href="#i-heart"/></svg><span>41</span></button>
+              <button><svg class="ico"><use href="#i-comment"/></svg><span>12</span></button>
+              <button><svg class="ico"><use href="#i-share"/></svg><span>分享</span></button>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="who">
+              <div class="avatar a40" style="background:linear-gradient(140deg,#57C7B4,#1E9C86)">壮</div>
+              <div class="grow"><div class="nm">龙华大壮</div><div class="tm">昨天 15:05 · 南山图书馆</div></div>
+              <svg class="ico s20" style="color:#C9CDD4"><use href="#i-more"/></svg>
+            </div>
+            <h3>书法班第一次交作业，写得手都抖</h3>
+            <p>柳体难在骨力，横细竖粗，起笔要藏锋。老师说我急于求成，让我先把「永」字写一百遍。写完再来交。</p>
+            <div class="act">
+              <div class="thumb">书</div>
+              <div class="ai"><b>书法 · 柳体基础班</b><span>南山图书馆 3F · 周四 14:00</span></div>
+              <div class="go">查看 ›</div>
+            </div>
+            <div class="bar">
+              <button data-like><svg class="ico"><use href="#i-heart"/></svg><span>18</span></button>
+              <button><svg class="ico"><use href="#i-comment"/></svg><span>3</span></button>
+              <button><svg class="ico"><use href="#i-share"/></svg><span>分享</span></button>
+            </div>
+          </article>
+        </div>
+      </div>
+      <button class="fab" data-goto="postcreate" aria-label="发帖"><svg class="ico"><use href="#i-plus"/></svg></button>
+    </section>
+
+    <!-- ============ 2. 活动广场 ============ -->
+    <section class="screen" data-page="plaza" data-kind="tab" data-sb="dark">
+      <div class="scroll">
+        <div class="pagehead">
+          <div class="grow">
+            <div class="h1">活动广场</div>
+            <div class="muted row" style="margin-top:5px;gap:5px">
+              <svg class="ico s16" style="color:var(--pri)"><use href="#i-pin"/></svg>
+              深圳 · 南山 <span style="color:var(--ink4)">·</span> 3km 内
+            </div>
+          </div>
+          <button class="headbtn tapable"><svg class="ico s20"><use href="#i-search"/></svg></button>
+        </div>
+
+        <div class="chips" id="catChips">
+          <button class="chip on" data-cat="all">全部</button>
+          <button class="chip" data-cat="太极">太极</button>
+          <button class="chip" data-cat="舞蹈">广场舞</button>
+          <button class="chip" data-cat="书画">书法</button>
+          <button class="chip" data-cat="合唱">合唱</button>
+          <button class="chip" data-cat="棋牌">棋牌</button>
+          <button class="chip" data-cat="健走">健走</button>
+        </div>
+
+        <div id="plazaList" style="padding-top:6px">
+          <article class="acard tapable" data-cat="太极" data-goto="detail">
+            <div class="acover"><div class="art a1"></div><span class="wm">太</span>
+              <div class="date"><b>22</b>11月 周六</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>太极晨练 · 二十四式</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>荔香公园东门 <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>07:00 – 08:30</div>
+              <div class="prog"><div class="track"><i style="width:60%"></i></div><span>12/20 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">明</div>
+                <div class="nm">港漂小明 · 已带 26 场</div>
+                <button class="follow">+ 关注</button></div>
+            </div>
+          </article>
+
+          <article class="acard tapable" data-cat="舞蹈">
+            <div class="acover"><div class="art a2"></div><span class="wm">舞</span>
+              <div class="date"><b>21</b>11月 周五</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>广场舞夜场 · 最炫民族风</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>海岸城广场 <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>19:30 – 21:00</div>
+              <div class="prog"><div class="track"><i style="width:70%"></i></div><span>28/40 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#8A7BF7,#5C55D8);font-size:13px">丽</div>
+                <div class="nm">宝安小丽 · 已带 41 场</div>
+                <button class="follow">+ 关注</button></div>
+            </div>
+          </article>
+
+          <article class="acard tapable" data-cat="书画">
+            <div class="acover"><div class="art a3"></div><span class="wm">书</span>
+              <div class="date"><b>20</b>11月 周四</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>书法 · 柳体基础班</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>南山图书馆 3F <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>14:00 – 16:00</div>
+              <div class="prog"><div class="track"><i style="width:66%"></i></div><span>8/12 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#57C7B4,#1E9C86);font-size:13px">壮</div>
+                <div class="nm">龙华大壮 · 已带 9 场</div>
+                <button class="follow">+ 关注</button></div>
+            </div>
+          </article>
+
+          <article class="acard tapable" data-cat="合唱">
+            <div class="acover"><div class="art a4"></div><span class="wm">唱</span>
+              <div class="date"><b>23</b>11月 周日</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>银龄合唱团 · 声部排练</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>区文化馆音乐厅 <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>15:00 – 17:00</div>
+              <div class="prog"><div class="track"><i style="width:50%"></i></div><span>15/30 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#5FB4F0,#2C5FA8);font-size:13px">雯</div>
+                <div class="nm">龙岗阿雯 · 已带 17 场</div>
+                <button class="follow">+ 关注</button></div>
+            </div>
+          </article>
+
+          <article class="acard tapable" data-cat="棋牌">
+            <div class="acover"><div class="art a5"></div><span class="wm">棋</span>
+              <div class="date"><b>22</b>11月 周六</div><div class="fee paid">¥20</div></div>
+            <div class="body">
+              <h3>麻将友谊赛 · 四人一桌</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>社区活动中心 2F <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>14:00 – 17:00</div>
+              <div class="prog"><div class="track"><i style="width:100%"></i></div><span>16/16 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#FFB347,#E18A16);font-size:13px">杰</div>
+                <div class="nm">南山阿杰 · 已带 33 场</div>
+                <button class="follow done">已关注</button></div>
+            </div>
+          </article>
+
+          <article class="acard tapable" data-cat="健走">
+            <div class="acover"><div class="art a6"></div><span class="wm">走</span>
+              <div class="date"><b>每日</b>06:30</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>东湖健走 · 五公里环湖</h3>
+              <div class="meta"><svg class="ico"><use href="#i-pin"/></svg>东湖公园北门 <span style="color:#DDE0E6">|</span>
+                <svg class="ico"><use href="#i-clock"/></svg>06:30 – 08:00</div>
+              <div class="prog"><div class="track"><i style="width:44%"></i></div><span>22/50 人</span></div>
+              <div class="org"><div class="avatar a34" style="background:linear-gradient(140deg,#57C7B4,#1E9C86);font-size:13px">壮</div>
+                <div class="nm">龙华大壮 · 已带 9 场</div>
+                <button class="follow">+ 关注</button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <button class="fab map" data-goto="detail" aria-label="地图"><svg class="ico"><use href="#i-map"/></svg></button>
+    </section>
+
+    <!-- ============ 3. 聊天列表 ============ -->
+    <section class="screen" data-page="chat" data-kind="tab" data-sb="dark">
+      <div class="scroll">
+        <div class="pagehead">
+          <div class="grow"><div class="h1">聊天</div>
+            <div class="muted" style="margin-top:4px">2 条未读消息</div></div>
+          <button class="headbtn tapable"><svg class="ico s20"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="searchbar"><svg class="ico s18"><use href="#i-search"/></svg>搜索联系人</div>
+        <div class="listcard" style="margin-top:10px">
+          <div class="conv" data-goto="chatdetail">
+            <div class="avatar a52" style="background:linear-gradient(140deg,#FFA45B,#F56551)">杰</div>
+            <div class="c"><b>南山阿杰</b><p><svg class="ico s16" style="color:var(--pri)"><use href="#i-mic"/></svg>明早六点半，东门老地方</p></div>
+            <div class="r"><time>09:24</time><div class="unread">2</div></div>
+          </div>
+          <div class="conv">
+            <div class="avatar a52" style="background:linear-gradient(140deg,#8A7BF7,#5C55D8)">丽</div>
+            <div class="c"><b>宝安小丽</b><p>姐姐，新曲子视频发你了，先看看</p></div>
+            <div class="r"><time>昨天</time></div>
+          </div>
+          <div class="conv">
+            <div class="avatar a52" style="background:linear-gradient(140deg,#57C7B4,#1E9C86)">壮</div>
+            <div class="c"><b>龙华大壮</b><p><svg class="ico s16" style="color:var(--ink4)"><use href="#i-image"/></svg>我的「永」字，帮我看看</p></div>
+            <div class="r"><time>昨天</time></div>
+          </div>
+          <div class="conv">
+            <div class="avatar a52" style="background:linear-gradient(140deg,#5FB4F0,#2C5FA8)">雯</div>
+            <div class="c"><b>龙岗阿雯</b><p>周六合唱排练记得带谱子～</p></div>
+            <div class="r"><time>周日</time></div>
+          </div>
+        </div>
+        <div class="muted" style="text-align:center;padding:22px 0">— 仅显示最近 30 天 —</div>
+      </div>
+    </section>
+
+    <!-- ============ 4. 我的 ============ -->
+    <section class="screen" data-page="mine" data-kind="tab" data-sb="light">
+      <div class="scroll" style="padding-bottom:24px">
+        <div class="minehead">
+          <div class="blob b1"></div><div class="blob b2"></div>
+          <div class="u">
+            <div class="avatar a64">张</div>
+            <div class="n grow"><b>张阿姨</b><span>南山 · 太极 / 合唱 · 加入 128 天</span></div>
+            <button class="edit" data-goto="profileedit"><svg class="ico s16"><use href="#i-edit"/></svg>编辑</button>
+          </div>
+          <div class="stats">
+            <div class="s"><b data-count="6">0</b><span>我的报名</span></div>
+            <div class="s"><b data-count="12">0</b><span>我的收藏</span></div>
+            <div class="s"><b data-count="8">0</b><span>我的好友</span></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="qcard tapable" data-goto="participations">
+            <div class="qt" style="background:#FFF0E6;color:var(--pri)"><svg class="ico"><use href="#i-calendar"/></svg></div>
+            <div class="grow"><b>我的报名</b><span>2 场待参加</span></div>
+          </div>
+          <div class="qcard tapable">
+            <div class="qt" style="background:#FFEDEC;color:#E5533D"><svg class="ico"><use href="#i-heart"/></svg></div>
+            <div class="grow"><b>我的收藏</b><span>12 个活动</span></div>
+          </div>
+          <div class="qcard tapable">
+            <div class="qt" style="background:#E9F7F4;color:#1E9C86"><svg class="ico"><use href="#i-users"/></svg></div>
+            <div class="grow"><b>我的好友</b><span>8 位同好</span></div>
+          </div>
+          <div class="qcard tapable">
+            <div class="qt" style="background:#EEF2FF;color:#5C55D8"><svg class="ico"><use href="#i-spark"/></svg></div>
+            <div class="grow"><b>好友发现</b><span>附近 21 人</span></div>
+          </div>
+        </div>
+
+        <div class="sec-title">账号与设置</div>
+        <div class="listcard">
+          <div class="li" data-goto="profileedit">
+            <div class="lic" style="background:#FFF0E6;color:var(--pri)"><svg class="ico s20"><use href="#i-edit"/></svg></div>
+            <div class="grow">编辑资料<span>头像、昵称、兴趣标签</span></div>
+            <svg class="ico s18 arr"><use href="#i-next"/></svg>
+          </div>
+          <div class="li">
+            <div class="lic" style="background:#F3F4F8;color:#5F6672"><svg class="ico s20"><use href="#i-bell"/></svg></div>
+            <div class="grow">消息通知<span>活动提醒 · 好友消息</span></div>
+            <svg class="ico s18 arr"><use href="#i-next"/></svg>
+          </div>
+          <div class="li">
+            <div class="lic" style="background:#F3F4F8;color:#5F6672"><svg class="ico s20"><use href="#i-user"/></svg></div>
+            <div class="grow">账号设置<span>手机号 · 隐私 · 注销</span></div>
+            <svg class="ico s18 arr"><use href="#i-next"/></svg>
+          </div>
+        </div>
+        <div class="ver">Eligo v1.0.0 · 适老化活动社交平台</div>
+      </div>
+    </section>
+
+    <!-- ============ 5. 活动详情 ============ -->
+    <section class="screen detail" data-page="detail" data-kind="page" data-sb="light">
+      <div class="scroll" id="detailScroll">
+        <div class="hero" id="detailHero">
+          <div class="art a1" id="heroArt"><span class="wm2">太</span></div>
+          <div class="shade"></div>
+          <div class="topbar">
+            <button class="glassbtn tapable" data-back><svg class="ico"><use href="#i-back"/></svg></button>
+            <button class="glassbtn tapable"><svg class="ico s20"><use href="#i-share"/></svg></button>
+          </div>
+        </div>
+
+        <div class="dbody">
+          <div class="dcard">
+            <h2>太极晨练 · 二十四式</h2>
+            <div class="tags">
+              <span class="tag">免费</span><span class="tag n">限额 20 人</span><span class="tag g">社区认证</span>
+            </div>
+            <div class="info">
+              <div class="r"><div class="ib"><svg class="ico s16"><use href="#i-clock"/></svg></div>
+                <div><b style="color:var(--ink)">11月22日 周六 07:00 – 08:30</b><br>每周六同一时间，雨天顺延</div></div>
+              <div class="r"><div class="ib"><svg class="ico s16"><use href="#i-pin"/></svg></div>
+                <div><b style="color:var(--ink)">荔香公园 东门</b><br>深圳南山区 · 距你 820m · 步行 12 分钟</div></div>
+              <div class="r"><div class="ib"><svg class="ico s16"><use href="#i-users"/></svg></div>
+                <div><b style="color:var(--ink)"><span id="joinCount">12</span> / 20 人已报名</b><br>平均年龄 63 岁 · 新手友好</div></div>
+            </div>
+            <div class="host">
+              <div class="avatar a40" style="background:linear-gradient(140deg,#FFA45B,#F56551)">明</div>
+              <div class="nm"><b>港漂小明</b><span>主办方 · 已带 26 场活动 · 好评 98%</span></div>
+              <button class="follow" id="followBtn">+ 关注</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="st"><b>活动介绍</b></div>
+            <p>一套二十四式，慢慢打，四十分钟。动作不标准没关系，跟着最前排的老师做就行。<br><br>
+              建议穿软底鞋，带一瓶温水。公园东门有石凳可以放包，结束后一起喝杯茶，认识认识。</p>
+          </div>
+
+          <div class="sec">
+            <div class="st"><b>活动评论</b><em>3 条</em></div>
+            <div class="cmt">
+              <div class="avatar a34" style="background:linear-gradient(140deg,#5FB4F0,#2C5FA8);font-size:13px">雯</div>
+              <div class="c"><b>龙岗阿雯</b><p>跟了三个月，肩膀不酸了，睡得也香。张老师教得细。</p><span>2 小时前</span></div>
+            </div>
+            <div class="cmt">
+              <div class="avatar a34" style="background:linear-gradient(140deg,#57C7B4,#1E9C86);font-size:13px">壮</div>
+              <div class="c"><b>龙华大壮</b><p>第一次去会不会跟不上？我完全没基础。</p><span>昨天 20:11</span></div>
+            </div>
+            <div class="cmt">
+              <div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">明</div>
+              <div class="c"><b>港漂小明</b><p>@大壮 完全没问题，前两周先学起势和云手，跟不上就站后排看。</p><span>昨天 20:26</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dbar">
+        <button class="iconcol" id="favBtn">
+          <svg class="ico"><use href="#i-heart"/></svg><span>收藏</span>
+        </button>
+        <button class="btn" id="joinBtn">
+          <span class="label">立即报名</span>
+          <svg class="ico check"><use href="#i-check"/></svg>
+          <span class="label2" style="display:none">已报名</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 6. 聊天详情 ============ -->
+    <section class="screen chatpage" data-page="chatdetail" data-kind="page" data-sb="dark">
+      <div class="chathead">
+        <button class="glassbtn tapable" data-back style="background:#F3F4F8;color:var(--ink);box-shadow:none">
+          <svg class="ico"><use href="#i-back"/></svg></button>
+        <div class="avatar a40" style="background:linear-gradient(140deg,#FFA45B,#F56551)">杰</div>
+        <div class="grow"><div class="nm">南山阿杰</div><div class="st">在线 · 太极队队长</div></div>
+        <button class="glassbtn tapable" style="background:#F3F4F8;color:var(--ink);box-shadow:none">
+          <svg class="ico s20"><use href="#i-more"/></svg></button>
+      </div>
+
+      <div class="chatbody" id="chatBody">
+        <div class="tsep"><span>今天 09:18</span></div>
+        <div class="msg other">
+          <div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">杰</div>
+          <div class="bubble">张姐，明早六点半，东门老地方，别迟到哈</div>
+        </div>
+        <div class="msg mine">
+          <div class="bubble">来了来了，我把护膝带上</div>
+        </div>
+        <div class="msg other">
+          <div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">杰</div>
+          <div class="bubble" style="padding:10px 13px">
+            <div class="voice">
+              <svg class="ico s20" style="color:var(--pri)"><use href="#i-mic"/></svg>
+              <div class="wave" id="voiceWave"></div>
+              <span style="font-size:12px;color:var(--ink3)">0:08</span>
+            </div>
+          </div>
+        </div>
+        <div class="msg mine" id="replyAnchor">
+          <div class="bubble">好，我带壶热水给你们分</div>
+        </div>
+        <div class="msg other" id="typingRow" style="display:none">
+          <div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">杰</div>
+          <div class="bubble typing" style="padding:14px 16px"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div class="chatinput">
+        <button class="glassbtn tapable" style="background:#FFF4EC;color:var(--pri);box-shadow:none">
+          <svg class="ico"><use href="#i-mic"/></svg></button>
+        <div class="field">说点什么…</div>
+        <button class="sendbtn" id="sendBtn"><svg class="ico s20"><use href="#i-send"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ============ 7. 我的报名 ============ -->
+    <section class="screen" data-page="participations" data-kind="page" data-sb="dark">
+      <div class="scroll" style="padding-bottom:24px">
+        <div class="pagehead" style="padding-top:56px">
+          <button class="headbtn tapable" data-back><svg class="ico"><use href="#i-back"/></svg></button>
+          <div class="grow" style="margin-left:4px"><div class="h1" style="font-size:23px">我的报名</div>
+            <div class="muted" style="margin-top:3px">共 6 场 · 2 场待参加</div></div>
+        </div>
+        <div style="padding:6px 14px 0">
+          <div class="acard tapable" style="margin-left:0;margin-right:0" data-goto="detail">
+            <div class="acover" style="height:118px"><div class="art a1"></div><span class="wm" style="font-size:64px">太</span>
+              <div class="date"><b>22</b>11月 周六</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>太极晨练 · 二十四式</h3>
+              <div class="meta"><svg class="ico"><use href="#i-clock"/></svg>明天 07:00 · 荔香公园东门</div>
+              <div style="margin-top:11px;display:flex;align-items:center;gap:8px">
+                <span class="tag g">已报名</span><span class="tag n">还有 1 天</span>
+                <div class="grow"></div><span style="font-size:12px;color:var(--pri);font-weight:700">查看凭证 ›</span>
+              </div>
+            </div>
+          </div>
+          <div class="acard tapable" style="margin-left:0;margin-right:0">
+            <div class="acover" style="height:118px"><div class="art a4"></div><span class="wm" style="font-size:64px">唱</span>
+              <div class="date"><b>23</b>11月 周日</div><div class="fee">免费</div></div>
+            <div class="body">
+              <h3>银龄合唱团 · 声部排练</h3>
+              <div class="meta"><svg class="ico"><use href="#i-clock"/></svg>后天 15:00 · 区文化馆音乐厅</div>
+              <div style="margin-top:11px;display:flex;align-items:center;gap:8px">
+                <span class="tag g">已报名</span><span class="tag n">还有 2 天</span>
+                <div class="grow"></div><span style="font-size:12px;color:var(--pri);font-weight:700">查看凭证 ›</span>
+              </div>
+            </div>
+          </div>
+          <div class="acard" style="margin-left:0;margin-right:0;opacity:.72">
+            <div class="acover" style="height:96px"><div class="art a2"></div><span class="wm" style="font-size:56px">舞</span></div>
+            <div class="body"><h3 style="font-size:15px">广场舞夜场 · 最炫民族风</h3>
+              <div class="meta"><svg class="ico"><use href="#i-clock"/></svg>11月14日 已结束</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8. 编辑资料 ============ -->
+    <section class="screen" data-page="profileedit" data-kind="page" data-sb="dark">
+      <div class="scroll" style="padding-bottom:100px">
+        <div class="pagehead" style="padding-top:56px">
+          <button class="headbtn tapable" data-back><svg class="ico"><use href="#i-back"/></svg></button>
+          <div class="grow" style="margin-left:4px"><div class="h1" style="font-size:23px">编辑资料</div></div>
+        </div>
+
+        <div style="display:flex;justify-content:center;padding:8px 0 4px">
+          <div style="position:relative">
+            <div class="avatar" style="width:82px;height:82px;font-size:32px;background:linear-gradient(140deg,#FFA45B,#F56551);box-shadow:0 12px 26px rgba(254,95,2,.28)">张</div>
+            <div style="position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--pri);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(24,28,38,.14)">
+              <svg class="ico s16"><use href="#i-camera"/></svg></div>
+          </div>
+        </div>
+
+        <div class="form">
+          <div class="field-card"><div class="lb">昵称</div><div class="val">张阿姨</div></div>
+          <div class="field-card"><div class="lb">一句话介绍</div><div class="val">退休教师，爱打太极，也爱唱歌</div></div>
+          <div class="field-card"><div class="lb">兴趣标签 <span style="color:var(--ink4)">（可多选）</span></div>
+            <div class="tagwrap" id="tagWrap">
+              <button class="ttag on">太极拳</button>
+              <button class="ttag on">合唱</button>
+              <button class="ttag">书法</button>
+              <button class="ttag">广场舞</button>
+              <button class="ttag">棋牌</button>
+              <button class="ttag">健走</button>
+              <button class="ttag">摄影</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;background:linear-gradient(180deg,rgba(246,247,251,0),var(--bg) 42%)">
+        <button class="btn" id="saveProfile">保存修改</button>
+      </div>
+    </section>
+
+    <!-- ============ 9. 发布动态 ============ -->
+    <section class="screen" data-page="postcreate" data-kind="page" data-sb="dark">
+      <div class="scroll" style="padding-bottom:110px">
+        <div class="pagehead" style="padding-top:56px">
+          <button class="headbtn tapable" data-back><svg class="ico"><use href="#i-back"/></svg></button>
+          <div class="grow" style="margin-left:4px"><div class="h1" style="font-size:23px">发布动态</div></div>
+          <button class="chip" style="height:32px" id="publishTop">发布</button>
+        </div>
+        <div class="form">
+          <div class="field-card"><div class="lb">标题</div>
+            <div class="val" id="ptitle"><span class="caret"></span></div></div>
+          <div class="field-card"><div class="lb">说说你的想法</div>
+            <div class="val ph" id="pbody" style="line-height:1.75;font-size:14.5px">记录今天的一点小开心…<span class="caret"></span></div></div>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1;height:92px;border-radius:16px;border:1.5px dashed #E6E8EE;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink3);font-size:12px">
+              <svg class="ico" style="color:var(--pri)"><use href="#i-image"/></svg>添加照片
+            </div>
+            <div style="flex:1;height:92px;border-radius:16px;border:1.5px dashed #E6E8EE;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink3);font-size:12px">
+              <svg class="ico" style="color:var(--pri)"><use href="#i-mic"/></svg>语音转文字
+            </div>
+          </div>
+          <div class="field-card"><div class="lb">关联活动</div>
+            <div class="row" style="gap:10px">
+              <div class="thumb" style="width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;background:linear-gradient(140deg,#FFB56B,#F56551)">太</div>
+              <div class="grow"><b style="font-size:13.5px">太极晨练 · 二十四式</b>
+                <div class="muted" style="font-size:11.5px;margin-top:2px">周六 07:00 · 荔香公园东门</div></div>
+              <svg class="ico s18" style="color:var(--ink4)"><use href="#i-next"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;background:linear-gradient(180deg,rgba(246,247,251,0),var(--bg) 42%)">
+        <button class="btn" id="publishBtn">
+          <span class="label">发布动态</span>
+          <svg class="ico check"><use href="#i-check"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== 底部导航 ===================== -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab on" data-tab="dynamic"><svg class="ico"><use href="#i-feed"/></svg>动态<i class="dot"></i></button>
+    <button class="tab" data-tab="plaza"><svg class="ico"><use href="#i-calendar"/></svg>活动<i class="dot"></i></button>
+    <button class="tab" data-tab="chat"><svg class="ico"><use href="#i-chat"/></svg>聊天<i class="dot"></i><i class="badge">2</i></button>
+    <button class="tab" data-tab="mine"><svg class="ico"><use href="#i-user"/></svg>我的<i class="dot"></i></button>
+  </nav>
+
+  <!-- ===================== 启动动画 ===================== -->
+  <div class="splash" id="splash">
+    <div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div>
+    <svg class="logo-mark" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="33"/>
+      <path d="M33 63c0-17 12-29 30-29 0 17-12 29-30 29z"/>
+      <path d="M33 63c6.5-11 14.5-18.5 25-23"/>
+    </svg>
+    <div class="brand-word" id="splashWord"></div>
+    <div class="tagline">适老化活动社交平台</div>
+    <div class="loadbar"><i></i></div>
+    <div class="legal">ELDER + GO</div>
+  </div>
+
+  <!-- ===================== 品牌页 ===================== -->
+  <section class="screen brand" data-page="brand" data-kind="flow" data-sb="light">
+    <div class="hero" id="brandHero">
+      <svg viewBox="0 0 390 332" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="sunG" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#FFE7BE" stop-opacity=".95"/>
+            <stop offset="100%" stop-color="#FFE7BE" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="286" cy="96" r="96" fill="url(#sunG)"/>
+        <circle cx="286" cy="96" r="34" fill="#FFEAC6" opacity=".92"/>
+        <path d="M-20 268 Q 80 196 170 246 T 410 226 L410 360 L-20 360Z" fill="#ffffff" opacity=".10"/>
+        <path d="M-20 300 Q 70 244 160 286 T 410 272 L410 360 L-20 360Z" fill="#ffffff" opacity=".14"/>
+        <path d="M-20 330 Q 90 296 200 322 T 410 312 L410 360 L-20 360Z" fill="#ffffff" opacity=".18"/>
+        <g fill="#fff" opacity=".94">
+          <path d="M99 268c0-30 5.8-46 13-46s13 16 13 46z"/>
+          <circle cx="112" cy="209" r="12.5"/>
+          <path d="M135 268c0-26 4.9-40 11-40s11 14 11 40z"/>
+          <circle cx="146" cy="216" r="11"/>
+          <path d="M70 268c0-24 4.5-36 10-36s10 12 10 36z"/>
+          <circle cx="80" cy="222" r="9.6"/>
+        </g>
+        <g>
+          <rect x="200" y="236" width="178" height="40" rx="20" fill="#fff" fill-opacity=".18"/>
+          <rect x="200.5" y="236.5" width="177" height="39" rx="19.5" fill="none" stroke="#fff" stroke-opacity=".38"/>
+          <circle cx="221" cy="256" r="5" fill="#fff"/>
+          <text x="234" y="261" font-size="12" fill="#fff" font-family="Microsoft YaHei">附近 3km · 26 场活动</text>
+        </g>
+        <g stroke="#fff" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round">
+          <path d="M54 96c6-7 12-7 18 0"/><path d="M84 80c5-6 10-6 15 0"/>
+        </g>
+      </svg>
+    </div>
+    <div class="copy">
+      <div class="kicker enter-up">ELIGO · 老有所乐</div>
+      <h2 class="enter-up" style="animation-delay:.1s">走出家门，<br>遇见同好。</h2>
+      <p class="enter-up" style="animation-delay:.22s">附近三公里内的太极、合唱、书法与健走，<br>一键报名，认识一群聊得来的人。</p>
+    </div>
+    <div class="cta">
+      <button class="btn tapable enter-up" style="animation-delay:.34s" data-goto="onboarding">开始体验</button>
+      <div class="skip enter-up" style="animation-delay:.44s">已有账号？手机号登录</div>
+    </div>
+  </section>
+
+  <!-- ===================== 引导页 ===================== -->
+  <section class="screen onb" data-page="onboarding" data-kind="flow" data-sb="dark">
+    <div class="inner stagger">
+      <div class="logo-badge"><svg class="ico s26" style="stroke-width:2"><use href="#i-leaf"/></svg></div>
+      <h1>欢迎来到 <em>Eligo</em><br><span style="font-size:23px">三步找到身边的活动</span></h1>
+      <div class="sub">不用打字、不用记密码，<br>看大图、点大按钮，就能报名参加。</div>
+      <div class="feats">
+        <div class="feat">
+          <div class="tile"><svg class="ico"><use href="#i-pin"/></svg></div>
+          <div><b>发现附近活动</b><span>按兴趣、按距离，一眼看到</span></div>
+        </div>
+        <div class="feat">
+          <div class="tile"><svg class="ico"><use href="#i-check"/></svg></div>
+          <div><b>一键报名</b><span>不填表、不排队，点一下就成</span></div>
+        </div>
+        <div class="feat">
+          <div class="tile"><svg class="ico"><use href="#i-mic"/></svg></div>
+          <div><b>语音聊天</b><span>按住说话，像打电话一样</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom">
+      <div class="proof">已服务 <b>1,284</b> 位邻居<i></i>活动好评率 98%</div>
+      <button class="btn tapable" data-goto="dynamic">开始体验</button>
+      <div class="linkbtn">先随便逛逛 ›</div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"><svg class="ico s18"><use href="#i-check"/></svg><span id="toastText">已完成</span></div>
+  <div class="confetti" id="confetti"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   Eligo · UI 动效演示 —— 交互 / 路由 / 分镜脚本
+   ============================================================ */
+(() => {
+'use strict';
+
+const q  = (s, r = document) => r.querySelector(s);
+const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+const phone    = q('#phone');
+const screensEl= q('#screens');
+const tabbar   = q('#tabbar');
+const splash   = q('#splash');
+const toastEl  = q('#toast');
+const toastTxt = q('#toastText');
+const confettiEl = q('#confetti');
+
+const TABS = ['dynamic', 'plaza', 'chat', 'mine'];
+const FLOW = ['brand', 'onboarding'];
+
+let current = null;      // 当前页面名
+let prevTab = 'dynamic'; // 记录 tab 上下文，供 back 返回
+let busy = false;
+
+const pageEl = p => q(`.screen[data-page="${p}"]`);
+const isTab  = p => TABS.includes(p);
+
+/* ---------------- 基础：挂载 / 卸载 / 入场编排 ---------------- */
+function mount(el) {
+  if (!el) return;
+  el.classList.add('mounted');
+  el.style.display = 'flex';
+}
+function unmount(el) {
+  if (!el) return;
+  el.classList.remove('mounted');
+  el.style.display = 'none';
+  el.style.transform = '';
+  el.style.opacity = '';
+  el.style.filter = '';
+  el.style.zIndex = '';
+  el.style.transition = '';
+  el.classList.remove('play', 'tab-in', 'tab-out');
+}
+function playIn(el) {
+  if (!el) return;
+  el.classList.remove('play');
+  void el.offsetWidth;
+  el.classList.add('play');
+}
+function setStatusBar(page) {
+  const el = pageEl(page);
+  document.body.dataset.sb = el?.dataset.sb || 'dark';
+}
+
+/* ---------------- 路由 ---------------- */
+async function navigate(page, mode) {
+  if (!pageEl(page)) return;
+  if (page === current) return;
+  if (busy) return;
+  busy = true;
+
+  const cur = current ? pageEl(current) : null;
+  const nxt = pageEl(page);
+  if (!mode) {
+    if (FLOW.includes(page)) mode = 'fade';
+    else if (isTab(page) && cur && isTab(current)) mode = 'tab';
+    else if (isTab(page)) mode = 'pop';
+    else mode = 'push';
+  }
+
+  if (isTab(current)) prevTab = current;
+  setStatusBar(page);
+
+  // tabbar：只在 tab 页出现
+  tabbar.classList.toggle('hide', !isTab(page));
+
+  mount(nxt);
+  playIn(nxt);
+  qa('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === page));
+  nxt.style.zIndex = mode === 'pop' ? 20 : 30;
+  void nxt.offsetWidth;
+
+  if (mode === 'push') {
+    nxt.style.transform = 'translateX(100%)';
+    nxt.style.transition = 'none';
+    void nxt.offsetWidth;
+    nxt.style.transition = 'transform .44s cubic-bezier(.22,1,.36,1)';
+    nxt.style.transform = 'translateX(0)';
+    if (cur) {
+      cur.style.zIndex = 10;
+      cur.style.transition = 'transform .44s cubic-bezier(.22,1,.36,1), filter .44s';
+      cur.style.transform = 'translateX(-24%)';
+      cur.style.filter = 'brightness(.9)';
+    }
+    await sleep(450);
+  } else if (mode === 'pop') {
+    nxt.style.transform = 'translateX(-24%)';
+    nxt.style.filter = 'brightness(.9)';
+    nxt.style.transition = 'none';
+    nxt.style.zIndex = 10;
+    void nxt.offsetWidth;
+    nxt.style.transition = 'transform .42s cubic-bezier(.22,1,.36,1), filter .42s';
+    nxt.style.transform = 'translateX(0)';
+    nxt.style.filter = 'none';
+    if (cur) {
+      cur.style.zIndex = 20;
+      cur.style.transition = 'transform .42s cubic-bezier(.22,1,.36,1), opacity .42s';
+      cur.style.transform = 'translateX(100%)';
+      cur.style.opacity = '.9';
+    }
+    await sleep(430);
+  } else if (mode === 'tab') {
+    nxt.classList.add('tab-in');
+    if (cur) cur.classList.add('tab-out');
+    await sleep(340);
+  } else { // fade
+    nxt.style.opacity = '0';
+    nxt.style.transition = 'opacity .5s cubic-bezier(.4,0,.2,1)';
+    void nxt.offsetWidth;
+    nxt.style.opacity = '1';
+    if (cur) {
+      cur.style.zIndex = 5;
+      cur.style.transition = 'opacity .5s cubic-bezier(.4,0,.2,1)';
+      cur.style.opacity = '0';
+    }
+    await sleep(510);
+  }
+
+  if (cur && cur !== nxt) unmount(cur);
+  if (page !== current) {
+    nxt.classList.remove('tab-in');
+    if (cur) cur.classList.remove('tab-out');
+    const sc = q('.scroll', nxt) || q('.chatbody', nxt);
+    if (sc) sc.scrollTop = 0;
+    current = page;
+    onEnter(page);
+  }
+  busy = false;
+}
+
+function onEnter(page) {
+  if (page === 'mine') countUp();
+}
+
+/* ---------------- 数字滚动 ---------------- */
+function countUp() {
+  qa('[data-count]').forEach(el => {
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const target = +el.dataset.count;
+    const dur = 900;
+    const t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------------- 提示 ---------------- */
+let toastTimer;
+function toast(text) {
+  toastTxt.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+
+function confetti() {
+  if (!confettiEl) return;
+  const colors = ['#FE5F02', '#FFB149', '#F56551', '#26A69A', '#FFD166'];
+  confettiEl.innerHTML = '';
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('i');
+    const ang = (Math.PI * 2 * i) / 26 + Math.random() * .4;
+    const dist = 90 + Math.random() * 130;
+    s.style.left = '50%';
+    s.style.top = '58%';
+    s.style.background = colors[i % colors.length];
+    s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--dy', (Math.sin(ang) * dist - 60) + 'px');
+    s.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+    s.style.borderRadius = i % 4 === 0 ? '50%' : '2px';
+    s.style.animationDelay = (Math.random() * .12) + 's';
+    confettiEl.appendChild(s);
+  }
+  setTimeout(() => (confettiEl.innerHTML = ''), 1500);
+}
+
+/* ---------------- 打字机 ---------------- */
+async function typeText(el, text, speed = 62) {
+  el.textContent = '';
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  el.appendChild(caret);
+  for (const ch of text) {
+    caret.insertAdjacentText('beforebegin', ch);
+    await sleep(speed);
+  }
+  return true;
+}
+
+/* ---------------- 涟漪 / 按压反馈 ---------------- */
+function pressFx(root) {
+  root.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.tapable, .acard, .btn, .qcard, .li, .conv');
+    if (!t) return;
+    t.classList.add('pressed');
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--px', ((e.clientX - r.left) / r.width * 100) + '%');
+    t.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100) + '%');
+    setTimeout(() => t.classList.remove('pressed'), 420);
+  });
+}
+
+/* ---------------- 交互绑定 ---------------- */
+function bindUI() {
+  // 全局跳转
+  qa('[data-goto]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const to = el.dataset.goto;
+      if (to === 'dynamic') { navigate('dynamic', 'pop'); return; }
+      navigate(to);
+    });
+  });
+
+  // 返回
+  qa('[data-back]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      navigate(prevTab || 'dynamic', 'pop');
+    });
+  });
+
+  // 底部 tab
+  qa('.tab').forEach(tab => {
+    tab.addEventListener('click', () => navigate(tab.dataset.tab, 'tab'));
+  });
+
+  // 点赞
+  qa('[data-like]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const num = q('span', btn);
+      const liked = btn.classList.toggle('liked');
+      num.textContent = (+num.textContent) + (liked ? 1 : -1);
+      if (liked) toast('已点赞，谢谢你的鼓励');
+    });
+  });
+
+  // 动态筛选
+  qa('#feedChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      qa('#feedChips .chip').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const list = q('#feedList');
+      list.style.opacity = '0';
+      list.style.transform = 'translateY(8px)';
+      list.style.transition = 'opacity .22s, transform .22s';
+      setTimeout(() => {
+        const posts = qa('.post', list);
+        if (chip.dataset.feed === 'follow') posts.forEach((p, i) => p.style.display = i === 1 ? '' : 'none');
+        else posts.forEach(p => (p.style.display = ''));
+        list.style.opacity = '1';
+        list.style.transform = 'none';
+        playIn(list.parentElement);
+      }, 230);
+    });
+  });
+
+  // 活动分类
+  qa('#catChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      qa('#catChips .chip').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      const cat = chip.dataset.cat;
+      qa('#plazaList .acard').forEach((card, i) => {
+        const hit = cat === 'all' || card.dataset.cat === cat;
+        if (hit) {
+          card.style.display = '';
+          card.style.animation = 'none';
+          void card.offsetWidth;
+          card.style.animation = `cardIn .5s ${i * 0.045}s cubic-bezier(.22,1,.36,1) both`;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // 活动卡片按压 + 跳转
+  qa('.acard').forEach(card => {
+    card.addEventListener('pointerdown', () => card.classList.add('press'));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+      card.addEventListener(ev, () => card.classList.remove('press')));
+  });
+
+  // 关注
+  qa('.follow').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const on = btn.classList.toggle('done');
+      btn.textContent = on ? '已关注' : '+ 关注';
+      toast(on ? '已关注主办方，有新活动会提醒你' : '已取消关注');
+    });
+  });
+
+  // 详情页滚动视差
+  const detailScroll = q('#detailScroll');
+  detailScroll?.addEventListener('scroll', () => {
+    const y = detailScroll.scrollTop;
+    const art = q('#heroArt');
+    if (art) {
+      art.style.transform = `translateY(${y * .34}px) scale(${1 + Math.min(y, 300) * .0006})`;
+    }
+  });
+
+  // 收藏
+  const fav = q('#favBtn');
+  fav?.addEventListener('click', () => {
+    const on = fav.classList.toggle('on');
+    q('span', fav).textContent = on ? '已收藏' : '收藏';
+    toast(on ? '已加入收藏，在我的收藏里可以找到' : '已取消收藏');
+  });
+
+  // 报名
+  const join = q('#joinBtn');
+  join?.addEventListener('click', () => {
+    const on = join.classList.toggle('ok');
+    if (on) {
+      join.querySelector('.label').style.display = 'none';
+      join.querySelector('.check').style.display = 'block';
+      join.querySelector('.label2').style.display = 'inline';
+      const c = q('#joinCount');
+      if (c) {
+        c.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1), color .3s';
+        c.style.transform = 'scale(1.35)';
+        c.style.color = '#26A69A';
+        setTimeout(() => { c.style.transform = 'none'; c.style.color = ''; }, 340);
+        c.textContent = (+c.textContent) + 1;
+      }
+      confetti();
+      toast('报名成功，11月22日 07:00 荔香公园东门见');
+    } else {
+      join.querySelector('.label').style.display = 'inline';
+      join.querySelector('.check').style.display = 'none';
+      join.querySelector('.label2').style.display = 'none';
+      toast('已取消报名');
+    }
+  });
+
+  // 语音波形
+  const wave = q('#voiceWave');
+  if (wave) {
+    const hs = [7, 13, 9, 15, 10, 6, 12, 8, 14, 7];
+    hs.forEach((h, i) => {
+      const b = document.createElement('i');
+      b.style.height = h + 'px';
+      b.style.animationDelay = (i * 0.07) + 's';
+      wave.appendChild(b);
+    });
+  }
+
+  // 发送消息
+  q('#sendBtn')?.addEventListener('click', () => sendMessage());
+  q('#publishBtn')?.addEventListener('click', () => publishPost());
+  q('#publishTop')?.addEventListener('click', () => publishPost());
+
+  // 兴趣标签
+  qa('#tagWrap .ttag').forEach(t => t.addEventListener('click', () => t.classList.toggle('on')));
+
+  // 保存资料
+  q('#saveProfile')?.addEventListener('click', () => {
+    const btn = q('#saveProfile');
+    btn.classList.add('ok');
+    btn.querySelector('.label').style.display = 'none';
+    btn.innerHTML = '<svg class="ico check" style="display:block"><use href="#i-check"/></svg> 已保存';
+    toast('资料已保存，邻居们更容易找到你');
+  });
+
+  pressFx(document.body);
+}
+
+/* ---------------- 发消息 ---------------- */
+let msgSeq = 0;
+async function sendMessage() {
+  const body = q('#chatBody');
+  const anchor = q('#replyAnchor');
+  if (!body) return;
+  const mine = document.createElement('div');
+  mine.className = 'msg mine';
+  mine.style.opacity = '0';
+  mine.style.transform = 'translateY(12px) scale(.96)';
+  mine.innerHTML = `<div class="bubble">${['好，我带壶热水给你们分', '收到，明早见', '我把橘子也带上'][msgSeq++ % 3]}</div>`;
+  body.insertBefore(mine, anchor);
+  await raf();
+  mine.style.transition = 'opacity .32s, transform .42s cubic-bezier(.34,1.56,.64,1)';
+  mine.style.opacity = '1';
+  mine.style.transform = 'none';
+  body.scrollTop = body.scrollHeight;
+
+  await sleep(700);
+  const typing = q('#typingRow');
+  typing.style.display = 'flex';
+  body.scrollTop = body.scrollHeight;
+  await sleep(1500);
+  typing.style.display = 'none';
+  const reply = document.createElement('div');
+  reply.className = 'msg other';
+  reply.style.opacity = '0';
+  reply.style.transform = 'translateY(12px)';
+  reply.innerHTML = `<div class="avatar a34" style="background:linear-gradient(140deg,#FFA45B,#F56551);font-size:13px">杰</div>
+    <div class="bubble">好嘞，路上慢点，到了先压压腿</div>`;
+  body.insertBefore(reply, anchor);
+  body.appendChild(typing);
+  await raf();
+  reply.style.transition = 'opacity .3s, transform .4s cubic-bezier(.34,1.56,.64,1)';
+  reply.style.opacity = '1';
+  reply.style.transform = 'none';
+  body.scrollTop = body.scrollHeight;
+  toast('消息已发送');
+}
+
+/* ---------------- 发布动态 ---------------- */
+let published = false;
+async function publishPost() {
+  const title = q('#ptitle');
+  const body  = q('#pbody');
+  const btn   = q('#publishBtn');
+  if (!title) return;
+  if (!title.textContent.trim()) {
+    await typeText(title, '今早的公园，风是凉的', 55);
+    await sleep(200);
+    body.classList.remove('ph');
+    await typeText(body, '打完一套二十四式，手心是热的，人是松的。', 45);
+    await sleep(400);
+  }
+  if (btn) {
+    btn.classList.add('ok');
+    btn.querySelector('.label').style.display = 'none';
+    const ck = btn.querySelector('.check');
+    if (ck) ck.style.display = 'block';
+    await sleep(520);
+  }
+  toast('发布成功，已推送给 128 位邻居');
+  confetti();
+  await sleep(650);
+
+  // 回到动态并插入新卡片
+  if (!published) {
+    published = true;
+    const feed = q('#feedList');
+    const post = document.createElement('article');
+    post.className = 'post';
+    post.style.opacity = '0';
+    post.style.transform = 'translateY(-14px) scale(.98)';
+    post.innerHTML = `
+      <div class="who">
+        <div class="avatar a40" style="background:linear-gradient(140deg,#FFA45B,#F56551)">张</div>
+        <div class="grow"><div class="nm">张阿姨 <span style="font-size:10px;color:#fff;background:var(--pri);padding:1px 5px;border-radius:5px;vertical-align:2px">我</span></div>
+          <div class="tm">刚刚 · 荔香公园</div></div>
+        <svg class="ico s20" style="color:#C9CDD4"><use href="#i-more"/></svg>
+      </div>
+      <h3>今早的公园，风是凉的</h3>
+      <p>打完一套二十四式，手心是热的，人是松的。</p>
+      <div class="media art a7"><span class="wm">晨</span></div>
+      <div class="bar">
+        <button data-like><svg class="ico"><use href="#i-heart"/></svg><span>0</span></button>
+        <button><svg class="ico"><use href="#i-comment"/></svg><span>0</span></button>
+        <button><svg class="ico"><use href="#i-share"/></svg><span>分享</span></button>
+      </div>`;
+    feed.insertBefore(post, feed.firstChild);
+    post.addEventListener('click', e => {
+      const like = e.target.closest('[data-like]');
+      if (like) {
+        const liked = like.classList.toggle('liked');
+        const n = q('span', like);
+        n.textContent = +n.textContent + (liked ? 1 : -1);
+      }
+    });
+  }
+  await navigate('dynamic', 'pop');
+  const first = q('#feedList .post');
+  if (first) {
+    await raf();
+    first.style.transition = 'opacity .45s, transform .55s cubic-bezier(.22,1,.36,1)';
+    first.style.opacity = '1';
+    first.style.transform = 'none';
+  }
+  await sleep(700);
+}
+
+/* ---------------- 启动 / 分镜 ---------------- */
+function buildSplashWord() {
+  const w = q('#splashWord');
+  const text = 'Eligo';
+  w.innerHTML = '';
+  [...text].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.animationDelay = (0.28 + i * 0.07) + 's';
+    w.appendChild(s);
+  });
+}
+
+async function hideSplash() {
+  splash.style.transition = 'opacity .5s cubic-bezier(.4,0,.2,1), transform .8s cubic-bezier(.22,1,.36,1)';
+  splash.style.opacity = '0';
+  splash.style.transform = 'scale(1.06)';
+  await sleep(520);
+  splash.style.display = 'none';
+}
+
+async function boot() {
+  buildSplashWord();
+  void splash.offsetWidth;
+  splash.classList.add('play');
+  await sleep(2100);
+  await hideSplash();
+  await navigate('brand', 'fade');
+}
+
+/* ---------------------------- 分镜脚本 ---------------------------- */
+const story = {
+  async run() {
+    await sleep(150);
+    buildSplashWord();
+    void splash.offsetWidth;
+    splash.classList.add('play');
+    await sleep(2400);
+    await hideSplash();
+    await navigate('brand', 'fade');
+    await sleep(2100);
+
+    // 品牌页 → 引导页
+    await navigate('onboarding', 'fade');
+    await sleep(1900);
+
+    // 引导页 → 主界面
+    await navigate('dynamic', 'fade');
+    await sleep(1300);
+
+    // 浏览动态
+    const feedScroll = q('[data-page="dynamic"] .scroll');
+    feedScroll.scrollTo({ top: 120, behavior: 'smooth' });
+    await sleep(900);
+    qa('[data-page="dynamic"] [data-like]')[0].click();
+    await sleep(900);
+
+    // 关注流
+    q('[data-feed="follow"]').click();
+    await sleep(1400);
+    q('[data-feed="rec"]').click();
+    await sleep(1300);
+
+    // 切到活动广场
+    await navigate('plaza', 'tab');
+    await sleep(600);
+    q('[data-page="plaza"] .scroll').scrollTo({ top: 250, behavior: 'smooth' });
+    await sleep(1000);
+    q('#catChips [data-cat="太极"]').click();
+    await sleep(1400);
+    q('#catChips [data-cat="all"]').click();
+    await sleep(900);
+
+    // 进入详情
+    await navigate('detail', 'push');
+    await sleep(900);
+    q('#detailScroll').scrollTo({ top: 430, behavior: 'smooth' });
+    await sleep(1500);
+    q('#detailScroll').scrollTo({ top: 0, behavior: 'smooth' });
+    await sleep(1100);
+    q('#joinBtn').click();
+    await sleep(1900);
+    q('#favBtn').click();
+    await sleep(1000);
+    await navigate('plaza', 'pop');
+    await sleep(600);
+
+    // 聊天
+    await navigate('chat', 'tab');
+    await sleep(800);
+    await navigate('chatdetail', 'push');
+    await sleep(700);
+    await sendMessage();
+    await sleep(1200);
+    await navigate('chat', 'pop');
+    await sleep(600);
+
+    // 我的
+    await navigate('mine', 'tab');
+    await sleep(1400);
+    await navigate('participations', 'push');
+    await sleep(900);
+    q('[data-page="participations"] .scroll').scrollTo({ top: 180, behavior: 'smooth' });
+    await sleep(900);
+    await navigate('mine', 'pop');
+    await sleep(700);
+
+    // 编辑资料
+    await navigate('profileedit', 'push');
+    await sleep(700);
+    qa('#tagWrap .ttag')[2].click();
+    await sleep(500);
+    qa('#tagWrap .ttag')[3].click();
+    await sleep(600);
+    q('#saveProfile').click();
+    await sleep(1200);
+    await navigate('mine', 'pop');
+    await sleep(600);
+
+    // 发帖
+    await navigate('dynamic', 'tab');
+    await sleep(700);
+    await navigate('postcreate', 'push');
+    await sleep(700);
+    await publishPost();
+    await sleep(1100);
+
+    // 收尾：再逛一圈广场 → 回到「我的」定格
+    await navigate('plaza', 'tab');
+    await sleep(800);
+    q('[data-page="plaza"] .scroll').scrollTo({ top: 300, behavior: 'smooth' });
+    await sleep(1500);
+    q('[data-page="plaza"] .scroll').scrollTo({ top: 620, behavior: 'smooth' });
+    await sleep(1600);
+    await navigate('mine', 'tab');
+    await sleep(3200);
+    document.body.classList.add('ended');
+  }
+};
+
+/* ---------------- 初始化 ---------------- */
+function initFromQuery() {
+  const p = new URLSearchParams(location.search);
+  const platform = p.get('platform');
+  if (platform) document.body.dataset.platform = platform;
+  if (p.get('bare') === '1') document.body.classList.add('bare');
+  if (p.get('still') === '1') document.body.classList.add('still');
+  if (p.get('zoom') === '2') document.body.classList.add('zoom2');
+  return p;
+}
+
+async function main() {
+  const p = initFromQuery();
+  bindUI();
+
+  if (p.get('page')) {
+    splash.style.display = 'none';
+    const target = p.get('page');
+    mount(pageEl(target));
+    setStatusBar(target);
+    tabbar.classList.toggle('hide', !isTab(target));
+    current = target;
+    qa('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === target));
+    await raf();
+    playIn(pageEl(target));
+    onEnter(target);
+    return;
+  }
+
+  if (p.get('story') === '1') {
+    await raf();
+    story.run();
+    return;
+  }
+
+  await boot();
+  // 交互演示：起手停在品牌页
+}
+
+document.addEventListener('DOMContentLoaded', main);
+
+/* 供录制 / 截图脚本调用 */
+window.Eligo = {
+  goto: (p, mode) => navigate(p, mode),
+  story: () => story.run(),
+  send: () => sendMessage(),
+  toast,
+  state: () => current,
+};
+
+})();
+
+</script>
+</body>
+</html>

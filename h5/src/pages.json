@@ -1,0 +1,148 @@
+{
+  "pages": [
+    {
+      "path": "pages/launch/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#ffffff"
+      }
+    },
+    {
+      "path": "pages/brand/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#ffffff"
+      }
+    },
+    {
+      "path": "pages/onboarding/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#ffffff"
+      }
+    },
+    {
+      "path": "pages/plaza/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/dynamic/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/friend/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/chat/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/profile-edit/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/map/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/post-create/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/chat-detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/participations/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/favorites/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/friends/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/account-settings/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    },
+    {
+      "path": "pages/mine/profile-edit/index",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#f6f7fb"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "Eligo",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#ffffff"
+  }
+}

@@ -1,0 +1,28 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.npm-cache
+.DS_Store
+dist
+*.local
+
+# 本地环境变量：提交 .env 作为默认开发配置；仅忽略个人临时覆盖
+.env.*.local
+
+# Local pixel-comparison captures
+artifacts
+
+# Editor directories and files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

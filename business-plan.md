@@ -1,383 +1,374 @@
-# Eligo — 适老化线下活动社交平台 Business Plan
+# Eligo: An Aging-Friendly Activity and Social Platform
 
-> **版本**: v1.0 · **日期**: 2026-10-21 · **阶段**: MVP 已验证（Android 客户端 + Spring Boot 后端 + Docker 部署 + 种子数据全绿）
+**Business Plan | Version 1.0 | December 2026**
 
----
+> Planning document for a course-project MVP. Market figures and financial projections below are estimates drawn from the cited sources and project assumptions; they should be independently validated before being used for investment or operating decisions.
 
-## 目录
+## Contents
 
-1. [执行摘要](#1-执行摘要)
-2. [市场分析](#2-市场分析)
-3. [产品方案](#3-产品方案)
-4. [竞品分析](#4-竞品分析)
-5. [商业模式](#5-商业模式)
-6. [技术架构](#6-技术架构)
-7. [运营策略](#7-运营策略)
-8. [财务预测](#8-财务预测)
-9. [风险与对策](#9-风险与对策)
-10. [团队](#10-团队)
-11. [附录](#11-附录)
+1. Executive Summary
+2. Market Analysis
+3. Product and Solution
+4. Competitive Landscape
+5. Business Model
+6. Technology and Delivery
+7. Go-to-Market and Operations
+8. Financial Outlook
+9. Risks and Mitigations
+10. Team
+11. Appendices
 
----
+## 1. Executive Summary
 
-## 1. 执行摘要
+### 1.1 What Eligo is
 
-### 1.1 我们是谁
+Eligo (from "Elder + Go") is an activity-first social platform for adults aged 55 and above. It connects people with nearby community activities and helps them move from discovering an activity to joining it and building lasting social connections. The product is designed around the journey: **browse on a phone - go out - meet people - become companions**.
 
-**Eligo**（源自 "Elder + Go"，寓意「银发族，出发吧」）是一款专为 **55 岁以上中老年群体** 打造的线下活动社交平台。我们不是又一个微信/抖音的适老化版本——我们是"活动优先"的：连接邻里、社区、公园，让老人走出家门。
+Eligo is not intended to be another general-purpose messaging or short-video app with a larger-font mode. Its central experience is finding and taking part in an offline activity.
 
-### 1.2 我们解决什么问题
+### 1.2 The problem and the response
 
-| 问题 | 现状 | Eligo 解法 |
-|---|---|---|
-| **孤独感** | 60+ 老人中 73% 独自居住或空巢（民政部 2024） | 活动广场推送 3km 内同好 |
-| **数字鸿沟** | 仅 24.7% 中老年能独立使用社交 App（CNNIC 2023） | 大字大图标 + 语音消息 + 一键报名 |
-| **安全顾虑** | 家人担心老人外出走失或受骗 | 活动由社区/信用组织者认证，SOS 一键求助 |
-| **信息不对称** | 身边太极队/舞蹈队/书法班散落在公园、公告栏、微信群 | 地图 + 分类搜索 + 邻居推荐 |
+| User problem | Current challenge | Eligo response |
+| --- | --- | --- |
+| Social isolation | Project research cited an estimate that 73% of adults aged 60 and above live alone or are empty nesters. | Make nearby groups and activities easier to discover. |
+| Digital barriers | Project research cited an estimate that only 24.7% of middle-aged and older adults can independently use social apps. Small text, dense menus, multi-step forms, and unclear feedback add friction. | Use readable layouts, clear actions, fewer steps, and confirmation after important actions. |
+| Safety concerns | Families may worry about unfamiliar organizers, venues, or meeting arrangements. | Provide activity and organizer information; plan future safety and family-support features. |
+| Fragmented local information | Activities are often shared through parks, community noticeboards, and scattered chat groups. | Bring activity discovery, details, registration, and participant connections into one flow. |
 
-### 1.3 MVP 验证状态（2026-10-21）
+### 1.3 Project status
 
-```
-✅ Android 原生客户端（Kotlin + Jetpack Compose + Material3）
-✅ Spring Boot 3 + Kotlin 后端（36 张表 + JWT + RBAC + 幂等 API）
-✅ Docker Compose 一键部署（MySQL 8 + Redis + API）
-✅ 10 类适老化活动种子（太极晨练 / 广场舞 / 书法柳体 / 合唱 / 42 式太极剑 / 麻将友谊赛 / 东湖健走 / 京剧票友 / 围棋启蒙 / 中医讲座）
-✅ 7 个核心 API 端到端全绿（feed / chat / friends / profile / activities / favorites / participations）
-✅ 聊天消息含 1 条语音（voiceFileId 链路完整）
-✅ PPT 演示已生成（scholar-teal 主题，15 页完整叙事链）
-```
+The December 2026 course submission brings together:
 
----
+- A native Android client with 17 screens, built with Kotlin and Jetpack Compose.
+- A uni-app H5 client with 18 pages, including a backend-free mock build.
+- A Spring Boot and Kotlin backend with 22 API controllers under `/api/v1`.
+- MySQL 8.4, Redis 7.2, Flyway migrations V1 to V22, and Docker Compose deployment.
+- 42 manual test cases, 18 prototype assertions, and a user study with 10 older adults.
+- Phase presentations, an English Software Design Document, a prototype, test evidence, a phase 2 demo video, and a debug APK.
 
-## 2. 市场分析
+This is a demonstrable course-project MVP, not a production-ready public service. Some planned capabilities, including SOS support and a full map-based discovery experience, remain future work.
 
-### 2.1 市场规模
+## 2. Market Analysis
 
-| 指标 | 数值 | 来源 |
-|---|---|---|
-| 中国 60+ 人口 | **2.80 亿**（2023 年底） | 国家统计局 |
-| 60+ 占总人口 | 19.8% | 国家统计局 |
-| 年增 | ~2000 万 | 民政部 |
-| 预计 2035 年 | **4 亿** | 联合国 |
-| 60+ 手机网民 | ~1.4 亿 | CNNIC |
-| 老年网民渗透率 | 25%（对比整体 73%） | CNNIC 2023 |
+### 2.1 Opportunity
 
-**结论**：银发市场是增量市场，网民渗透率还在爬坡期——现在入场是风口。
+China's aging population and increasing use of smartphones create an opportunity for products that connect older adults with useful local services and in-person communities. Eligo focuses on the gap between knowing that activities exist and being able to find, understand, and join them.
 
-### 2.2 政策红利
+The following figures are planning references from the cited publications. Their definitions and dates vary and should be checked against the original sources before external use.
 
-| 政策 | 时间 | 内容 |
-|---|---|---|
-| 《"十四五"数字养老发展规划》 | 2022 | 明确"适老化改造"专项行动 |
-| 工信部《互联网应用适老化及无障碍改造专项行动方案》 | 2021 | 首批 115 家 App 强制改造 |
-| 民政部《关于进一步加强新时代老年人互助养老服务工作的意见》 | 2024 | 鼓励"时间银行"互助养老 |
-| 各地方政府"银发经济"专项 | 2023-2025 | 深圳、上海、成都等已设 10-50 亿专项基金 |
+| Indicator | Planning reference | Source cited in project research |
+| --- | ---: | --- |
+| Population aged 60 and above in China | Approximately 280 million at the end of 2023 | National Bureau of Statistics of China |
+| Share of the total population aged 60 and above | Approximately 19.8% | National Bureau of Statistics of China |
+| Internet users aged 60 and above | Approximately 140 million | CNNIC |
+| Estimated older-adult internet penetration | Approximately 25%, compared with approximately 73% overall | CNNIC, 2023 |
+| Illustrative 2035 population estimate aged 60 and above | Approximately 400 million | United Nations projection cited by the project |
 
-### 2.3 目标用户画像
+### 2.2 Policy context
 
-**核心用户（55-75 岁）**
+National and local initiatives have emphasized accessible digital services, aging-friendly technology, and community-based elder care. Examples identified during project research include:
 
-| 维度 | 描述 |
-|---|---|
-| 地域 | 一二线城市，老龄化密度高的社区（北京西城、上海静安、深圳福田） |
-| 兴趣 | 广场舞 / 太极 / 书法 / 合唱 / 棋牌 / 健走 / 乐器 / 摄影 |
-| 设备 | 安卓机型为主（小米/OPPO/vivo 占有率 >60%），屏幕 ≥6 英寸 |
-| 数字素养 | 会用微信发语音、拍视频，不会用复杂功能 |
-| 痛点 | 子女不在身边，想找同好但不知道附近有什么队 |
-| 付费意愿 | 低 B2C 意愿，愿意为"有人带、安全"付费（如付费报名活动） |
-
-**次要用户**：社区工作人员、老年大学组织者、银发 KOL
-
-### 2.4 TAM / SAM / SOM
+- China's 14th Five-Year Plan for National Aging Development and Elderly Care Service System Planning.
+- The Ministry of Industry and Information Technology initiative on aging-friendly and accessible internet applications.
+- Civil affairs guidance encouraging mutual-support services for older adults.
+- Local silver-economy programs and community-based service pilots.
 
-| 指标 | 数值 | 说明 |
-|---|---|---|
-| **TAM（总可触达）** | 1.4 亿 | 中国 60+ 手机网民 |
-| **SAM（可服务）** | 3000 万 | 一二线城市 + 会用基础社交 |
-| **SOM（可获取）** | 15 万（3 年） | 3 个试点城市 × 每城 5 万活跃用户 |
-
----
+These policies provide context for the problem space; they do not imply endorsement or funding for Eligo.
 
-## 3. 产品方案
-
-### 3.1 核心价值主张
-
-> **为 55+ 银发族提供一个安全、简单、本地化的线下活动社交平台。**
-> "刷手机 → 出门 → 见人 → 成为同好"
-
-### 3.2 六大功能模块
-
-| 模块 | 说明 | MVP 状态 |
-|---|---|---|
-| ① **活动广场** | 3km 内推荐 / 分类筛选（太极、舞蹈、书法…）/ 列表 + 卡片 | ✅ 已实现 |
-| ② **动态广场** | 推荐 / 关注 feed，支持点赞，帖子关联活动可点击跳转 | ✅ 已实现 |
-| ③ **聊天** | 会话列表 + 单聊，支持文本 / 图片 / **语音**消息 | ✅ 已实现（语音链路完整） |
-| ④ **好友** | 发现同好 / 好友列表 / 关注 | ✅ 已实现 |
-| ⑤ **我的** | 个人资料 / 我的报名 / 我的收藏 / 设置 | ✅ 已实现 |
-| ⑥ **紧急求助（SOS）** | **规划中**——一键联系家人 + 发送位置 + 周边社区志愿者 | 🔜 Q2 |
-
-### 3.3 适老化设计原则
-
-| 原则 | 实现 |
-|---|---|
-| 大字优先 | Material3 Large 字号，正文 ≥ 18sp |
-| 大按钮 | 所有点击区域 ≥ 48×48dp，关键按钮 ≥ 72dp |
-| 颜色强对比 | 主色橙 `#FE5F02`，文字与背景对比度 ≥ 4.5:1（WCAG AA） |
-| 语音优先 | 所有输入框支持语音（后续接入 Whisper 本地 ASR） |
-| 减少层级 | 导航不超过 3 层；首页四个 Tab 一目了然 |
-| 防误触 | 删除/退出操作二次确认，重要按钮不在拇指热区 |
-
-### 3.4 MVP 已验证的 10 个活动场景
-
-> 种子数据已灌入后端，全部返回 JSON code=0
-
-| # | 活动 | 组织者 | 场景分类 |
-|---|---|---|---|
-| 1 | 莲花山太极晨练 | Wang Dade | 晨间固定团体 |
-| 2 | 南山公园广场舞 | Li Ayjier | 晚间固定团体 |
-| 3 | 书法入门柳体班 | Zhang Shu | 技能学习 |
-| 4 | 周三合唱排练 | Chen Nainai | 团体表演 |
-| 5 | 42 式太极剑教学 | Liu Shifu | 技能进阶 |
-| 6 | 周末麻将友谊赛 | Wang Dade | 棋牌娱乐 |
-| 7 | 东湖公园健步走 | Li Ayjier | 轻度运动 |
-| 8 | 京剧票友会 | Zhang Shu | 兴趣沙龙 |
-| 9 | 围棋启蒙入门班 | Chen Nainai | 棋类学习 |
-| 10 | 中医养生讲座 | Liu Shifu | 健康讲座 |
-
----
-
-## 4. 竞品分析
-
-### 4.1 竞品画像
-
-| 竞品 | 定位 | 适老化 | 活动功能 | 模式 | 劣势 |
-|---|---|---|---|---|---|
-| **微信（长辈模式）** | 通用 IM | 大字版 | ❌ 无 | 熟人社交 | 没有活动发现，群聊消息过载 |
-| **抖音（长辈版）** | 通用短视频 | 大字 + 简化 | ❌ 无 | 内容消费 | 纯线上，无法引导线下 |
-| **美篇** | 中老年人内容创作 | ✅ | ❌ 无 | 内容社区 | 偏展示，不解决"出门"问题 |
-| **糖豆网** | 广场舞视频 | ✅ 深耕舞蹈 | ⚠️ 仅教学视频 | 内容 | 没有本地组队功能 |
-| **养老管家类 App** | 子女远程监控 | ✅ | ❌ 无 | 工具 | 冰冷，没有社交 |
-| **Meetup / Eventbrite** | 全球活动发现 | ❌ | ✅ 成熟 | 全球化 | 国外为主，不适配中国银发场景 |
-
-### 4.2 Eligo 的差异化
-
-| 维度 | Eligo | 竞品 |
-|---|---|---|
-| **核心** | 活动 → 社交 | 社交 →（难→线下）|
-| **用户** | 只做 55+，不泛化 | 要么泛化要么工具化 |
-| **体验** | 原生 Material3 + Material You 动态取色 | 大字版治标不治本 |
-| **安全** | 活动组织者认证 + SOS + 家人绑定 | 无 |
-| **商业模式** | 活动抽佣 + 社区 SaaS + 增值服务 | 广告为主 |
-| **技术** | 自研后端 36 表 + 幂等 API + Docker 一键部署 | 依赖第三方后端或自研薄弱 |
-
----
-
-## 5. 商业模式
-
-### 5.1 收入结构
-
-```
-┌─────────────────────────────────────────────┐
-│  B2C（用户侧）  40%  │  B2B（机构侧）  50%  │  增值  10%  │
-├─────────────────────┼─────────────────────┼────────────┤
-│ • 付费报名抽佣 5-10% │ • 社区 SaaS 订阅    │ • 保险合作  │
-│ • 活动门票代售       │ • 老年大学 SaaS     │ • 线下商户  │
-│ • 会员增值（定位）   │ • 地方政府 G端服务  │ • 广告      │
-└─────────────────────┴─────────────────────┴────────────┘
-```
-
-### 5.2 阶段化变现路径
-
-| 阶段 | 时间 | 核心变现 | 目标 |
-|---|---|---|---|
-| **Phase 1：冷启动** | 0-6 月 | 免费 + 社区运营 | 10 万下载 · 1 万 DAU · 100 个活跃组织者 |
-| **Phase 2：B2C 抽佣** | 6-12 月 | 活动报名抽佣 8% | 月 GMV 50 万 · 月收入 4 万 |
-| **Phase 3：B2B SaaS** | 12-24 月 | 社区 SaaS ¥999/月 | 签约 50 社区 · 月收入 5 万 |
-| **Phase 4：生态** | 24-36 月 | 保险 + 线下商户佣金 | 综合年营收 1000 万 |
-
----
-
-## 6. 技术架构
-
-### 6.1 已验证的技术栈
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                    Android Client                           │
-│  Kotlin + Jetpack Compose + Material3 + Coil + Retrofit     │
-├────────────────────────────────────────────────────────────┤
-│                    Backend API                              │
-│  Spring Boot 3 + Kotlin 2.0 + MyBatis-Plus + Moshi         │
-│  MySQL 8 + Redis + MinIO 文件存储                          │
-│  36 张表 · 幂等 API · 分页游标 · RBAC                       │
-├────────────────────────────────────────────────────────────┤
-│                    Infrastructure                           │
-│  Docker Compose · 腾讯云 Gradle 镜像 · 阿里云 Maven 镜像    │
-│  一键部署：docker compose up --build -d                     │
-└────────────────────────────────────────────────────────────┘
-```
-
-### 6.2 后端架构亮点
-
-| 特性 | 实现 |
-|---|---|
-| 幂等 API | 所有 POST 带 `Idempotency-Key` header，防重复提交 |
-| 认证 | `X-User-Id` header（dev 模式自动注入 userId=1） |
-| 分页 | 统一 Cursor Page：`{items, nextCursor, hasMore}` |
-| 语音消息 | messageType=3 + voiceFileId + voiceDurationSeconds |
-| 文件存储 | MinIO / LOCAL 双 provider，VOICE/ACTIVITY 等 purpose |
-| 36 张表 | users / user_profiles / activities / posts / chat_* / follows / file_objects / ... |
-
-### 6.3 客户端架构亮点
-
-| 特性 | 实现 |
-|---|---|
-| Material3 适老化 | Large 字号 + Material You 动态取色 |
-| Compose BOM 管理 | 统一版本锁定，零兼容问题 |
-| 模块化 Repository | ActivityRepo / ChatRepo / PostRepo / ProfileRepo / FriendRepo |
-| OkHttp LoggingInterceptor | Tag `eligo`，便于 logcat 排查 |
-| 主题系统 | Primary=`#FE5F02` 橙色主色 + 渐变 + 深浅色完整方案 |
-
----
-
-## 7. 运营策略
-
-### 7.1 三阶段冷启动
-
-| 阶段 | 时间 | 策略 | 目标 |
-|---|---|---|---|
-| **种子用户** | 0-3 月 | 社区地推 + 公园定点（深圳莲花山/东湖/深圳湾） | 500 活跃组织者 + 5000 用户 |
-| **扩散** | 3-9 月 | 银发 KOL 合作 + 子女推荐 + 微信社群 | 5 万下载 |
-| **规模化** | 9-18 月 | 地方政府合作 + 社区团购渠道 + 银发经济展会 | 15 万 DAU |
-
-### 7.2 关键运营指标（AARRR）
-
-| 指标 | 目标 |
-|---|---|
-| 获客成本 CAC | ≤ ¥15/下载 |
-| 次日留存 | ≥ 40% |
-| 7 日留存 | ≥ 20% |
-| 月度留存 | ≥ 12% |
-| ARPU | Phase 2 起 ¥2/月 |
-
-### 7.3 安全机制
-
-| 机制 | 实现 |
-|---|---|
-| 组织者认证 | 实名认证 + 历史活动评价（≥3 次 4.5★ 才能发布付费活动） |
-| SOS 紧急求助 | 一键发送位置 + 家人推送 + 周边社区志愿者通知 |
-| 青少年保护 | App 禁止 50 岁以下注册（`ageCode ≥ 1`） |
-| 敏感词过滤 | 后端 `sensitive_words` 表 + 发布前校验 |
-
----
-
-## 8. 财务预测
-
-### 8.1 启动资金需求
-
-| 项目 | 金额 | 占比 |
-|---|---|---|
-| 人力（技术 2 人 + 运营 1 人，12 月） | ¥600,000 | 60% |
-| 云服务器 + 对象存储 + CDN | ¥80,000 | 8% |
-| 地推 + 种子活动 | ¥150,000 | 15% |
-| 法务 + 财务 + 工具 | ¥70,000 | 7% |
-| 应急储备 | ¥100,000 | 10% |
-| **合计** | **¥1,000,000** | 100% |
-
-### 8.2 三年营收预测（保守）
-
-| 年份 | 收入 | 成本 | 利润 |
-|---|---|---|---|
-| Year 1 | ¥0（免费引流） | ¥800K | -¥800K |
-| Year 2 | ¥800K | ¥1.2M | -¥400K |
-| Year 3 | ¥3,000K | ¥1.8M | **+¥1.2M** |
-
-### 8.3 单位经济模型（Year 3）
-
-| 项目 | 金额 |
-|---|---|
-| 单用户年 ARPU | ¥12 |
-| CAC | ¥15 |
-| 7 日留存 20% | LTV ≈ ¥60 |
-| CAC/LTV | 0.25（优秀） |
-
----
-
-## 9. 风险与对策
-
-| 风险 | 概率 | 影响 | 对策 |
-|---|---|---|---|
-| 银发用户不会用智能手机 | 高 | 高 | 语音优先 + 社区地推教学 + 子女代操作模式 |
-| 安全事件（诈骗/走失） | 中 | 致命 | 组织者认证 + SOS + 家人绑定 + 活动地点审核 |
-| 政策变动 | 低 | 中 | 已有数字养老政策支持，持续跟踪 |
-| 大厂入场（微信/抖音适老化升级） | 中 | 中 | 我们做"活动"不是"社交"，垂直深耕 + 社区关系壁垒 |
-| 本地活动密度不够 | 中 | 中 | Phase 1 聚焦深圳 1-2 个区做透，不追求全国 |
-| 种子数据里部分接口约束严格 | 低 | 低 | 已全量审计 + 7 个核心 API 验证通过 |
-
----
-
-## 10. 团队
-
-| 角色 | 职责 | 现状 |
-|---|---|---|
-| CEO / 产品 | 战略 + 产品定义 + 融资 | 招募中 |
-| CTO | 技术架构 + 团队 | 已有（MVP 已验证） |
-| Android 工程师 | 客户端开发 | 已有（Kotlin/Compose） |
-| 后端工程师 | 服务端 + 运维 | 已有（Spring Boot/Kotlin） |
-| 运营 | 社区 + 增长 | 招募中 |
-
----
-
-## 11. 附录
-
-### A. AGENT_BRIEF.md
-完整的技术实施记录，包含 6 大功能模块设计、后端 API 对齐表、Gradle 镜像配置、已知历史坑位。
-
-### B. MVP 技术栈清单
-
-```
-Android:  Kotlin 2.0.21 · Jetpack Compose BOM 2024.06 · Material3 · Coil 2.7.0 · Retrofit 2.11.0 · Moshi 1.15.1 · OkHttp 4.12.0
-Backend:  Spring Boot 3 · Kotlin 2.0 · MyBatis-Plus · MySQL 8.0 · Redis · MinIO
-Infra:    Docker Compose · Gradle 8.14 · JDK 17 · Android SDK 34
-```
-
-### C. 已验证的 7 个核心 API
-
-```
-✅ GET  /api/v1/feed/recommended          → 4 items
-✅ GET  /api/v1/chat/conversations        → 4 items  
-✅ GET  /api/v1/users/me/friends          → 2 items
-✅ GET  /api/v1/activities?limit=3        → 3 items
-✅ GET  /api/v1/users/me/profile          → object (nickname: Wang Dade)
-✅ GET  /api/v1/users/me/favorite-activities → object
-✅ GET  /api/v1/users/me/participations   → 6 items
-```
-
-### D. 启动命令（PowerShell 5）
-
-```powershell
-# 后端
-cd "C:\Users\Admin\Desktop\Android_the_old_application-main\Android_the_old_application-main\eligo-new"
-docker compose up --build -d api mysql redis
-
-# 种子数据
-docker cp .\seed_data.sql eligo-mysql:/tmp/seed_data.sql
-docker exec eligo-mysql mysql -uroot -proot --default-character-set=utf8mb4 eligo -e "source /tmp/seed_data.sql"
-
-# Android Studio 打开
-# C:\Users\Admin\Desktop\code\Android\EligoAndroid → Run
+### 2.3 Target users
+
+**Primary users: adults aged 55 to 75**
+
+| Dimension | Working assumption |
+| --- | --- |
+| Location | Urban neighborhoods with active parks, community centers, and interest groups. |
+| Interests | Dance, Tai Chi, calligraphy, choir, board games, walking, music, and photography. |
+| Devices | Primarily Android phones, often with larger screens. |
+| Digital habits | Many users are familiar with basic messaging and voice messages but may find complex workflows difficult. |
+| Need | Find trustworthy nearby activities and people with shared interests. |
+| Willingness to pay | Expected to be limited for general app access, with more potential for well-organized, safe, paid activities. |
+
+**Secondary users** include family members who help with digital tasks, community workers, activity organizers, and staff at senior-learning organizations.
+
+### 2.4 Addressable market assumptions
+
+The following are early planning estimates, not measured market results:
+
+| Segment | Illustrative size | Assumption |
+| --- | ---: | --- |
+| Total addressable market (TAM) | 140 million | Smartphone internet users aged 60 and above in China, using the project research estimate. |
+| Serviceable available market (SAM) | 30 million | Urban users who can use basic social applications and have access to local activities. |
+| Serviceable obtainable market (SOM) | 150,000 in three years | Three pilot cities with an assumed 50,000 active users each. |
+
+## 3. Product and Solution
+
+### 3.1 Value proposition
+
+> **Eligo helps adults aged 55 and above find simple, local, and social ways to take part in offline activities.**
+
+The product starts with an activity rather than an endless feed. A user can discover an activity, review its details, register, and then use posts, chat, and follow relationships to remain connected.
+
+### 3.2 Core product areas
+
+| Product area | User value | Current project status |
+| --- | --- | --- |
+| Activity discovery | Browse nearby activities, categories, and details; the original product plan uses a 3 km discovery radius. | Implemented in the clients; the map experience remains limited. |
+| Community feed | Browse recommended or followed posts, interact with posts, and open linked activity details. | Implemented. |
+| Chat | View conversations and use social communication flows. | Implemented; real-time messaging is not part of the current release. |
+| Friends and follows | Discover people and maintain social relationships. | Implemented. |
+| Personal area | Manage profile, favorites, participations, and account settings. | Implemented. |
+| Emergency assistance | Connect a user with family or local helpers in an emergency. | Planned; not part of the current release. |
+
+### 3.3 Aging-friendly design principles
+
+- **Readable content:** prioritize clear typography and spacing; the design target is body text of at least 18 sp.
+- **Comfortable touch targets:** target at least 48 by 48 dp for interactive controls and 72 dp for key actions.
+- **Contrast:** target a contrast ratio of at least 4.5:1 for text and background combinations, subject to accessibility review.
+- **Fewer steps:** keep the four primary sections easy to identify and main task paths to three levels or fewer.
+- **Visible feedback:** make loading, completion, and error states understandable.
+- **Mistake prevention:** confirm consequential actions and avoid ambiguous controls.
+- **Voice as an option:** voice input is limited to speech-to-text in the current release; it is not required for core flows.
+
+### 3.4 Example activity scenarios
+
+The project seed data includes a varied set of demonstration activities:
+
+1. Morning Tai Chi in Lianhuashan.
+2. Evening square dancing at Nanshan Park.
+3. An introductory calligraphy class.
+4. A weekly choir rehearsal.
+5. A 42-form Tai Chi sword class.
+6. A weekend Mahjong social.
+7. A group walk at East Lake Park.
+8. A Peking opera enthusiasts' gathering.
+9. An introductory Go class.
+10. A traditional wellness talk.
+
+These are sample scenarios for demonstrating the product, not claims of live events or confirmed organizers.
+
+## 4. Competitive Landscape
+
+### 4.1 Alternatives
+
+Users currently find activities and social contact through general messaging apps, short-video platforms, interest-specific communities, local associations, and event-discovery services. The following comparison is an initial project analysis rather than a current, independently verified competitor audit.
+
+| Alternative | Strength | Opportunity for Eligo |
+| --- | --- | --- |
+| WeChat, including its elder mode | Familiar communication and existing social circles. | Make activity discovery easier than searching across group chats. |
+| Douyin, including its elder-oriented experience | Broad short-video content and creator communities. | Help users move from online browsing to an in-person activity. |
+| Meipian | A community oriented toward content creation by middle-aged and older adults. | Connect content and interests to local activities. |
+| Tangdou | A strong focus on square-dance content and instruction. | Support multiple interests and local groups in one activity-first flow. |
+| Elder-care and family-monitoring apps | Useful family-oriented tools. | Combine practical activity discovery with social connection. |
+| Meetup and Eventbrite | Established international event-discovery and registration patterns. | Adapt discovery and interaction to local communities and aging-friendly needs. |
+
+These comparisons describe broad product categories, not a current feature-by-feature audit of individual competitors.
+
+### 4.2 Differentiation
+
+Eligo's intended differentiation is the connection between **local activity discovery and social participation**. Its design emphasizes accessible interaction and a path from browsing to attending, rather than optimizing only for content consumption or messaging volume.
+
+Trust, organizer verification, family support, and emergency assistance are important future opportunities; they must not be presented as complete capabilities until implemented and evaluated.
+
+## 5. Business Model
+
+### 5.1 Potential revenue streams
+
+The project explores a mix of user, organization, and partner offerings:
+
+| Segment | Potential offering |
+| --- | --- |
+| Business-to-consumer (B2C) | Optional paid activity registration, ticketing, and premium services. |
+| Business-to-business (B2B) | Subscription tools for communities, senior-learning organizations, and activity organizers. |
+| Partnerships | Local merchants, insurance providers, and community service programs, subject to appropriate agreements and safeguards. |
+
+Any paid service would need transparent pricing, accessible refund and support processes, and careful handling of older users' data.
+
+The initial planning mix allocated approximately 40% of revenue to B2C activity fees and ticketing, 50% to B2B community and senior-learning subscriptions, and 10% to partnerships and other value-added services. This is a hypothesis, not a forecast based on current customers.
+
+### 5.2 Illustrative rollout assumptions
+
+| Phase | Indicative period | Focus | Example planning target |
+| --- | --- | --- | --- |
+| 1. Community pilot | Months 0 to 6 | Free core experience and neighborhood operations. | Earlier planning targets proposed 100,000 downloads, 10,000 daily active users, and 100 active organizers; these require validation. |
+| 2. Activity transactions | Months 6 to 12 | Test paid registration for suitable activities. | Explore an 8% service fee, CNY 500,000 monthly gross merchandise value, and CNY 40,000 monthly service revenue. |
+| 3. Organization services | Months 12 to 24 | Pilot subscription tools with community partners. | Test a proposed CNY 999 monthly subscription, with earlier targets of 50 organizations and CNY 50,000 monthly revenue. |
+| 4. Partnerships | Months 24 to 36 | Explore appropriate local service partnerships. | Expand only after validating safety, demand, and unit economics; the original planning model proposed CNY 10 million in annual revenue. |
+
+Targets are hypotheses for planning, not committed outcomes.
+
+## 6. Technology and Delivery
+
+### 6.1 Architecture
+
+| Layer | Current implementation |
+| --- | --- |
+| Native Android | Kotlin, Jetpack Compose, and Material 3. |
+| H5 client | Vue 3 and uni-app, built with Vite; includes an explicit mock-data build mode. |
+| Backend API | Spring Boot with Kotlin, exposing versioned `/api/v1` endpoints. |
+| Data services | MySQL 8.4, Redis 7.2, and Flyway database migrations. |
+| Deployment | Docker Compose for the backend and web services. |
+| Android API level | Minimum API 24; target API 34. |
+| Android networking and image libraries | Retrofit 2.11, OkHttp 4.12, Moshi 1.15, and Coil 2.7. |
+| Android UI dependencies | AndroidX Compose BOM 2024.06 and Material 3. |
+
+### 6.2 Engineering approach
+
+- Keep client and server communication aligned through the API contract and OpenAPI documentation.
+- Use separate data and repository layers in the Android client.
+- Keep H5 mock data explicit so a disconnected demonstration is not confused with live API behavior.
+- Use database migrations and repeatable seed data to support consistent development and review.
+- Exclude local credentials, build output, and machine-specific IDE configuration from the public repository.
+
+### 6.3 Verification evidence
+
+The course submission records 42 manual test cases, 18 prototype assertions, a four-defect fix-and-retest cycle, compatibility checks across 55 device or test environments, and interviews with 10 older adults aged 60 to 78. The backend project documentation also reports a 713-test suite. These results are project evidence for the stated versions and environments; they are not a guarantee of production reliability.
+
+## 7. Go-to-Market and Operations
+
+### 7.1 Pilot approach
+
+1. Select one or two neighborhoods with active community groups and accessible venues.
+2. Work with local organizers to publish accurate activity details and schedules.
+3. Help participants and family members learn the core discovery and registration flow.
+4. Gather feedback from older adults and organizers, then improve usability and trust signals.
+5. Expand only after the pilot demonstrates repeat participation and a reliable supply of activities.
+
+### 7.2 Potential acquisition channels
+
+- Community centers, parks, and neighborhood associations.
+- Senior-learning organizations and interest groups.
+- Referrals from family members and existing participants.
+- Local events and partnerships with community service providers.
+- Online content that clearly explains how an activity works and who organizes it.
+
+### 7.3 Metrics to validate
+
+| Area | Example metric |
+| --- | --- |
+| Discovery | Share of users who find an activity relevant to their interests and location. |
+| Activation | Completion rate for viewing details and registering for an activity. |
+| Participation | Attendance and repeat participation, where measurable and consented to. |
+| Usability | Task completion, assistance required, and user-reported confidence. |
+| Trust and safety | Reports, response time, organizer quality, and resolved issues. |
+| Sustainability | Organizer retention, activity supply, operating cost, and revenue per active user. |
+
+The earlier working targets, such as a CNY 15 acquisition cost, 40% next-day retention, 20% seven-day retention, 12% monthly retention, and CNY 2 monthly revenue per user after the second phase, are hypotheses and require real pilot data.
+
+### 7.4 Safety and privacy principles
+
+- Make organizer, venue, time, and participation information clear before registration.
+- Collect only the personal data needed for a defined feature.
+- Use clear consent and accessible privacy explanations.
+- Provide reporting and support routes and define how incidents are handled.
+- Treat emergency assistance, identity verification, and family linking as unshipped until implemented, tested, and reviewed.
+
+The original product plan also proposed organizer verification, family-linked SOS support, age-appropriate registration controls, and moderation of sensitive content. These are future safeguards, not claims about features delivered in this repository.
+
+## 8. Financial Outlook
+
+### 8.1 Illustrative startup budget
+
+The following figures are an early planning model, not an approved budget:
+
+| Cost area | Estimate | Share |
+| --- | ---: | ---: |
+| Product, engineering, and operations staffing for 12 months | CNY 600,000 | 60% |
+| Cloud services, object storage, and delivery | CNY 80,000 | 8% |
+| Community pilots and early activities | CNY 150,000 | 15% |
+| Legal, finance, and tools | CNY 70,000 | 7% |
+| Contingency | CNY 100,000 | 10% |
+| **Total** | **CNY 1,000,000** | **100%** |
+
+### 8.2 Illustrative three-year projection
+
+| Year | Revenue | Costs | Profit / (loss) |
+| --- | ---: | ---: | ---: |
+| 1 | CNY 0 | CNY 800,000 | (CNY 800,000) |
+| 2 | CNY 800,000 | CNY 1,200,000 | (CNY 400,000) |
+| 3 | CNY 3,000,000 | CNY 1,800,000 | CNY 1,200,000 |
+
+These projections are illustrative and are not based on validated sales, signed partnerships, or audited costs.
+
+### 8.3 Unit-economics hypotheses
+
+The initial planning model assumes annual revenue per user of CNY 12, an acquisition cost of CNY 15, and a lifetime value near CNY 60. These assumptions are not validated; retention, conversion, support costs, and activity economics must be measured before relying on them.
+
+## 9. Risks and Mitigations
+
+| Risk | Potential impact | Mitigation |
+| --- | --- | --- |
+| Difficult onboarding | Users may abandon the app before finding an activity. | Test with older adults, reduce steps, and provide clear feedback and assistance options. |
+| Insufficient local activity supply | Discovery may feel empty or irrelevant. | Pilot in a small area and recruit reliable community organizers before expanding. |
+| Safety incident or misleading listing | Users may lose trust or face harm. | Establish organizer processes, reporting, moderation, and incident-response ownership before wider rollout. |
+| Privacy or security failure | Sensitive user information could be exposed or misused. | Minimize collection, protect credentials, review access controls, and follow applicable privacy requirements. |
+| Low willingness to pay | Revenue may not cover operating costs. | Validate paid registration and organization subscriptions through small, transparent pilots. |
+| Larger platforms add similar features | General platforms may compete for attention. | Focus on local activity workflows, accessibility, and community partnerships. |
+| Product claims exceed implementation | Users may rely on features that are not available. | Clearly label planned capabilities and keep public documentation synchronized with releases. |
+
+## 10. Team
+
+The course project is delivered by a four-person team:
+
+| Workstream | Responsibility |
+| --- | --- |
+| Product and team coordination | Product positioning, user experience, H5, testing, user research, and project archive. |
+| Backend services | API implementation, authentication, business logic, and file workflows. |
+| Data and deployment | Database, migrations, seed data, and deployment configuration. |
+| Android client | Native application screens, Android integration, and client-side data flows. |
+
+The project is guided by instructor Yang Cao as part of Mobile Intelligent Application Development, Fall 2026.
+
+## 11. Appendices
+
+### A. Repository deliverables
+
+- `app/`: native Android application.
+- `h5/`: uni-app H5 client.
+- `backend/`: Kotlin backend, API documentation, migrations, tests, and deployment files.
+- `release/`: course debug APK.
+- `ppt/`: stage presentations and screenshots.
+- `docs/`: Software Design Document, proposal, prototype, demo video, and test evidence.
+
+See the [README](README.md) for setup instructions and links to the submitted materials.
+
+### B. Key technology versions
+
+| Component | Version or configuration |
+| --- | --- |
+| Android Kotlin plugin | 2.0.21 |
+| Android Gradle Plugin | 8.5.2 |
+| Android Gradle wrapper | 8.14 |
+| Backend Kotlin | 2.1.21 |
+| Backend Spring Boot | 4.1.0 |
+| Java runtime target | 17 |
+| MySQL | 8.4 |
+| Redis | 7.2 |
+| Android SDK | Compile / target 34; minimum 24 |
+
+### C. Example API checks recorded during MVP validation
+
+The project recorded successful responses for these representative endpoints:
+
+```text
+GET /api/v1/feed/recommended
+GET /api/v1/chat/conversations
+GET /api/v1/users/me/friends
+GET /api/v1/activities?limit=3
+GET /api/v1/users/me/profile
+GET /api/v1/users/me/favorite-activities
+GET /api/v1/users/me/participations
 ```
 
-### E. 参考数据源
+The original test notes recorded four recommended-feed items, four conversations, two friends, three activities, a profile response, a favorites response, and six participations for the demonstration dataset.
 
-| 数据 | 来源 |
-|---|---|
-| 2.8 亿 60+ 人口 | 国家统计局 2023 |
-| 25% 老年网民渗透率 | CNNIC 第 52 次报告 |
-| 73% 空巢/独居比例 | 民政部《中国城乡老年人生活状况调查报告》|
-| 数字养老政策 | 工信部 + 民政部 2021-2024 |
-| 深圳试点活动数据 | 项目种子数据 10 类活动场景 |
+For endpoint definitions and request/response shapes, see `backend/docs/api/openapi.yaml`.
 
----
+### D. References used in project research
 
-> **Eligo** · 让银发族，出发吧 · 2026
+- National Bureau of Statistics of China, population statistics for 2023.
+- China Internet Network Information Center (CNNIC), statistical reports on internet use, including the 52nd report.
+- Ministry of Civil Affairs, older-adult services and mutual-support guidance.
+- Ministry of Industry and Information Technology, aging-friendly and accessibility initiatives.
+- United Nations population projections cited in the project's market research.
+
+All market sizing, competitor descriptions, costs, and revenue targets in this document are hypotheses for a course project and should be independently verified.

@@ -1,0 +1,97 @@
+{
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "name": "渲染 品牌页（brand）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"brand\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 引导页（onboarding）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"onboarding\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 动态（dynamic）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"dynamic\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 活动广场（plaza）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"plaza\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 活动详情（detail）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"detail\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 聊天列表（chat）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"chat\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 聊天详情（chatdetail）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"chatdetail\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 我的（mine）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"mine\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 我的报名（participations）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"participations\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 编辑资料（profileedit）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"profileedit\", \"buttons\": 60}"
+    },
+    {
+      "name": "渲染 发布动态（postcreate）",
+      "ok": true,
+      "detail": "{\"mounted\": 1, \"h\": 844, \"w\": 390, \"overflow\": false, \"title\": \"postcreate\", \"buttons\": 60}"
+    },
+    {
+      "name": "点赞：计数 +1 且状态为已赞",
+      "ok": true,
+      "detail": "24->25"
+    },
+    {
+      "name": "分类筛选：太极仅保留匹配活动",
+      "ok": true,
+      "detail": "6->1"
+    },
+    {
+      "name": "报名：按钮进入已报名态、人数 +1",
+      "ok": true,
+      "detail": "count=13"
+    },
+    {
+      "name": "收藏：按钮状态切换",
+      "ok": true,
+      "detail": "on"
+    },
+    {
+      "name": "关注：按钮切换为已关注",
+      "ok": true,
+      "detail": "done"
+    },
+    {
+      "name": "聊天：发送后自动回复出现",
+      "ok": true,
+      "detail": "5->7"
+    },
+    {
+      "name": "发帖：打字机发布后回到动态并插入新帖",
+      "ok": true,
+      "detail": "page=dynamic, posts=4, title=今早的公园，风是凉的"
+    }
+  ]
+}

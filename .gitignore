@@ -1,20 +1,40 @@
-# Gradle / 构建产物
+# Android and Gradle outputs
 .gradle/
+**/.gradle/
 build/
+**/build/
 app/build/
 *.apk
 *.aab
+!release/*.apk
+local.properties
 
-# Android Studio / IntelliJ
+# IDE and Kotlin state
 .idea/
+**/.idea/
 *.iml
 captures/
 .cxx/
-local.properties
-
-# Kotlin
 .kotlin/
+**/.kotlin/
 
-# 系统文件
+# H5 dependencies and generated output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Local environment files; keep examples tracked
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Backend generated binaries
+backend/bin/
+
+# OS files
 .DS_Store
 Thumbs.db
