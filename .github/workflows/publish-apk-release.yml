@@ -1,0 +1,24 @@
+name: Publish Eligo Debug APK
+
+on:
+  push:
+    tags:
+      - v1.0.0-debug
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create prerelease and upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/Eligo-v1.0.0-debug.apk \
+            --title "Eligo v1.0.0 (Debug)" \
+            --notes "Debug APK for the Eligo Android course project. This is a prerelease, not a production build." \
+            --prerelease
